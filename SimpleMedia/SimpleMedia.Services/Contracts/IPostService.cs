@@ -1,24 +1,23 @@
-﻿using SimpleMedia.Web.ViewModels.Post;
+﻿using SimpleMedia.Services.DTOs.Post.Request;
+using SimpleMedia.Services.DTOs.Post.Response;
 
 namespace SimpleMedia.Services.Contracts
 {
     public interface IPostService
     {
-        Task<IEnumerable<PostAllViewModel>> GetAllPostsAsync(string? keyword, int? tagId);
+        Task<IEnumerable<GetAllPostsResponseModel>> GetAllPostsAsync(string? keyword, int? tagId);
 
-        Task<IEnumerable<PostAllViewModel>?> GetTopPostsAsync();
+        Task<IEnumerable<GetAllPostsResponseModel>?> GetTopPostsAsync();
 
-        Task<PostFormModel> GetPostFormModelAsync();
+        Task CreatePostAsync(PostFormRequestData requestData, string userId);
 
-        Task CreatePostAsync(PostFormModel inputModel, string userId);
+        Task<PostExtendedDataResponseModel?> GetPostDetailsAsync(int postId, string? userId);
 
-        Task<PostDetailsViewModel?> GetPostDetailsAsync(int postId, string? userId);
+        Task<PostFormDataResponseModel?> GetPostForEditingAsync(int postId, string userId);
 
-        Task<PostFormModel?> GetPostForEditingAsync(int postId, string userId);
+        Task EditPostAsync(int postId, PostFormRequestData requestData);
 
-        Task EditPostAsync(int postId, PostFormModel model);
-
-        Task<PostDeleteViewModel?> GetPostForDeletion(int postId, string userId);
+        Task<PostDeleteResponseModel?> GetPostForDeletion(int postId, string userId);
 
         Task DeletePostAsync(int postId);
     }

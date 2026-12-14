@@ -1,11 +1,12 @@
-﻿using SimpleMedia.Web.ViewModels.Comment;
+﻿using SimpleMedia.Services.DTOs.Comment.Request;
+using SimpleMedia.Services.DTOs.Comment.Response;
 
 namespace SimpleMedia.Services.Contracts
 {
     public interface ICommentService
     {
-        Task<CommentFormModel> GetCommentFormModelAsync(int postId);
+        Task<CommentFormDataResponseModel> GetCommentFormModelAsync(int postId);
 
-        Task AddCommentAsync(CommentFormModel commentForm, string userId);
+        Task AddCommentAsync(CommentFormRequestData commentForm, string userId);
     }
 }

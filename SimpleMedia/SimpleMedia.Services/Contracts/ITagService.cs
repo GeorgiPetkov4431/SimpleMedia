@@ -1,10 +1,10 @@
-﻿using SimpleMedia.Web.ViewModels.Tag;
+﻿using SimpleMedia.Services.DTOs.Tag.Response;
 
 namespace SimpleMedia.Services.Contracts
 {
     public interface ITagService
     {
-        Task<IEnumerable<TagDropDownViewModel>> LoadTagsDropDownViewAsync();
+        Task<IEnumerable<TagDropDownResponseModel>> LoadTagsDropDownViewAsync();
 
         Task<bool> CheckTagExists(int tagId);
     }

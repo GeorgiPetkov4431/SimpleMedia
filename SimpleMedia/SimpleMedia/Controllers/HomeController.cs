@@ -1,9 +1,12 @@
-using System.Diagnostics;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SimpleMedia.Services.Contracts;
+using SimpleMedia.Services.DTOs.Post.Response;
 using SimpleMedia.Web.ViewModels;
 using SimpleMedia.Web.ViewModels.Post;
+using System.Diagnostics;
+
+using static SimpleMedia.Common.ApplicationConstants;
 
 namespace SimpleMedia.Controllers
 {
@@ -23,8 +26,25 @@ namespace SimpleMedia.Controllers
         [HttpGet]
         public async Task<IActionResult> Index()
         {
-            IEnumerable<PostAllViewModel>? topPosts = await this._postService
+            IEnumerable<GetAllPostsResponseModel>? topPostsResponseData = await this._postService
                 .GetTopPostsAsync();
+
+            IEnumerable<PostAllViewModel> topPosts = new List<PostAllViewModel>();
+            
+            if (topPostsResponseData != null)
+            {
+                topPosts = topPostsResponseData
+                .Select(p => new PostAllViewModel()
+                {
+                    Id = p.Id,
+                    Title = p.Title,
+                    UserName = p.UserName,
+                    CreatedOn = p.CreatedOn.ToString(DateTimeFormat),
+                    LikesCount = p.LikesCount,
+                    TagName = p.TagName
+                })
+                .ToArray();
+            }
 
             return View(topPosts);
         }

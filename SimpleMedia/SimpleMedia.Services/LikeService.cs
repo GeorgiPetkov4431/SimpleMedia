@@ -2,9 +2,7 @@
 using SimpleMedia.Data;
 using SimpleMedia.Data.Models;
 using SimpleMedia.Services.Contracts;
-using SimpleMedia.Web.ViewModels.Like;
-
-using static SimpleMedia.Common.ApplicationConstants;
+using SimpleMedia.Services.DTOs.Like.Response;
 
 namespace SimpleMedia.Services
 {
@@ -17,17 +15,17 @@ namespace SimpleMedia.Services
             _dbContext = dbContext;
         }
 
-        public async Task<IEnumerable<LikeAllViewModel>> GetAllLikedPostsAsync(string userId)
+        public async Task<IEnumerable<GetAllLikesResponseModel>> GetAllLikedPostsAsync(string userId)
         {
-            IEnumerable<LikeAllViewModel> likedPosts = await this._dbContext.PostLikes
+            IEnumerable<GetAllLikesResponseModel> likedPosts = await this._dbContext.PostLikes
                 .OrderByDescending(pl => pl.LikedOn)
                 .Where(pl => pl.UserId == userId)
-                .Select(pl => new LikeAllViewModel()
+                .Select(pl => new GetAllLikesResponseModel()
                 {
                     PostId = pl.Post.Id,
                     Title = pl.Post.Title,
                     UserName = pl.User.UserName!,
-                    CreatedOn = pl.Post.CreatedOn.ToString(DateTimeFormat)
+                    CreatedOn = pl.Post.CreatedOn
                 })
                 .ToArrayAsync();
 

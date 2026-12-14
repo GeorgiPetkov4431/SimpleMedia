@@ -1,5 +1,7 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SimpleMedia.Services.Contracts;
+using SimpleMedia.Services.DTOs.Comment.Request;
+using SimpleMedia.Services.DTOs.Comment.Response;
 using SimpleMedia.Web.ViewModels.Comment;
 
 namespace SimpleMedia.Controllers
@@ -24,8 +26,14 @@ namespace SimpleMedia.Controllers
 
             try
             {
-                CommentFormModel commentFormModel = await this._commentService
+                CommentFormDataResponseModel commentFormResponseData = await this._commentService
                     .GetCommentFormModelAsync(postId.Value);
+
+                CommentFormModel commentFormModel = new CommentFormModel
+                {
+                    PostId = commentFormResponseData.PostId,
+                    PostAuthorUserName = commentFormResponseData.PostAuthorUserName
+                };
 
                 return View(commentFormModel);
             }
@@ -48,7 +56,15 @@ namespace SimpleMedia.Controllers
             try
             {
                 string userId = ValidateAuthorizedUserId(GetUserId());
-                await this._commentService.AddCommentAsync(formModel, userId);
+
+                CommentFormRequestData requestData = new CommentFormRequestData
+                {
+                    Content = formModel.Content,
+                    PostId = formModel.PostId,
+                    PostAuthorUserName = formModel.PostAuthorUserName!
+                };
+
+                await this._commentService.AddCommentAsync(requestData, userId);
 
                 return RedirectToAction("Details", "Post", new { id = formModel.PostId });
             }

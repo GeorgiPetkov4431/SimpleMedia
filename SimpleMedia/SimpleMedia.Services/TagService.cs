@@ -1,7 +1,7 @@
 ﻿using Microsoft.EntityFrameworkCore;
 using SimpleMedia.Data;
 using SimpleMedia.Services.Contracts;
-using SimpleMedia.Web.ViewModels.Tag;
+using SimpleMedia.Services.DTOs.Tag.Response;
 
 namespace SimpleMedia.Services
 {
@@ -14,11 +14,11 @@ namespace SimpleMedia.Services
             this._dbContext = dbContext;
         }
 
-        public async Task<IEnumerable<TagDropDownViewModel>> LoadTagsDropDownViewAsync()
+        public async Task<IEnumerable<TagDropDownResponseModel>> LoadTagsDropDownViewAsync()
         {
-            IEnumerable<TagDropDownViewModel> tagsDropDownView = await this._dbContext.Tags
+            IEnumerable<TagDropDownResponseModel> tagsDropDownView = await this._dbContext.Tags
                 .OrderBy(t => t.Id)
-                .Select(t => new TagDropDownViewModel()
+                .Select(t => new TagDropDownResponseModel()
                 {
                     Id = t.Id,
                     Name = t.Name

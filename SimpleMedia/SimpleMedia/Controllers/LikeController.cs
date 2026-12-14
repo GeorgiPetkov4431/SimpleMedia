@@ -1,6 +1,9 @@
 ﻿using Microsoft.AspNetCore.Mvc;
 using SimpleMedia.Services.Contracts;
+using SimpleMedia.Services.DTOs.Like.Response;
 using SimpleMedia.Web.ViewModels.Like;
+
+using static SimpleMedia.Common.ApplicationConstants;
 
 namespace SimpleMedia.Controllers
 {
@@ -17,8 +20,18 @@ namespace SimpleMedia.Controllers
         public async Task<IActionResult> All()
         {
             string userId = ValidateAuthorizedUserId(GetUserId());
-            IEnumerable<LikeAllViewModel> likedPosts = await this._likeService
+            IEnumerable<GetAllLikesResponseModel> likedPostsResponse = await this._likeService
                 .GetAllLikedPostsAsync(userId);
+
+            IEnumerable<LikeAllViewModel> likedPosts = likedPostsResponse
+                .Select(l => new LikeAllViewModel()
+                {
+                    PostId = l.PostId,
+                    Title = l.Title,
+                    UserName = l.UserName,
+                    CreatedOn = l.CreatedOn.ToString(DateTimeFormat)
+                })
+                .ToArray();
 
             return View(likedPosts);
         }

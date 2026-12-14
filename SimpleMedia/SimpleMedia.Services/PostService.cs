@@ -2,10 +2,10 @@
 using SimpleMedia.Data;
 using SimpleMedia.Data.Models;
 using SimpleMedia.Services.Contracts;
-using SimpleMedia.Web.ViewModels.Post;
-using SimpleMedia.Web.ViewModels.Comment;
+using SimpleMedia.Services.DTOs.Comment.Response;
+using SimpleMedia.Services.DTOs.Post.Request;
+using SimpleMedia.Services.DTOs.Post.Response;
 using static SimpleMedia.Common.ApplicationConstants;
-using SimpleMedia.Web.ViewModels.Tag;
 
 namespace SimpleMedia.Services
 {
@@ -21,7 +21,7 @@ namespace SimpleMedia.Services
             this._tagService = tagService;
         }
 
-        public async Task<IEnumerable<PostAllViewModel>> GetAllPostsAsync(string? keyword, int? tagId)
+        public async Task<IEnumerable<GetAllPostsResponseModel>> GetAllPostsAsync(string? keyword, int? tagId)
         {
             IQueryable<Post> query = this._dbContext.Posts
                 .OrderByDescending(p => p.CreatedOn)
@@ -40,13 +40,13 @@ namespace SimpleMedia.Services
                     .Where(p => p.TagId == tagId.Value);
             }
 
-            IEnumerable<PostAllViewModel> allPosts = await query
-                .Select(p => new PostAllViewModel()
+            IEnumerable<GetAllPostsResponseModel> allPosts = await query
+                .Select(p => new GetAllPostsResponseModel()
                 {
                     Id = p.Id,
                     Title = p.Title,
                     UserName = p.User.UserName!,
-                    CreatedOn = p.CreatedOn.ToString(DateTimeFormat),
+                    CreatedOn = p.CreatedOn,
                     TagName = p.Tag.Name,
                     LikesCount = p.PostLikes.Count
                 })
@@ -55,19 +55,19 @@ namespace SimpleMedia.Services
             return allPosts;
         }
 
-        public async Task<IEnumerable<PostAllViewModel>?> GetTopPostsAsync()
+        public async Task<IEnumerable<GetAllPostsResponseModel>?> GetTopPostsAsync()
         {
-            IEnumerable<PostAllViewModel> topPosts = await this._dbContext.Posts
+            IEnumerable<GetAllPostsResponseModel> topPosts = await this._dbContext.Posts
                 .OrderByDescending(p => p.PostLikes.Count)
                 .ThenByDescending(p => p.CreatedOn)
                 .Where(p => p.CreatedOn >= DateTime.UtcNow.AddDays(-7) && p.PostLikes.Count > 0)
                 .Take(TopPostCount)
-                .Select(p => new PostAllViewModel()
+                .Select(p => new GetAllPostsResponseModel()
                 {
                     Id = p.Id,
                     Title = p.Title,
                     UserName = p.User.UserName!,
-                    CreatedOn = p.CreatedOn.ToString(DateTimeFormat),
+                    CreatedOn = p.CreatedOn,
                     TagName = p.Tag.Name,
                     LikesCount = p.PostLikes.Count
                 })
@@ -76,27 +76,14 @@ namespace SimpleMedia.Services
             return topPosts;
         }
 
-        public async Task<PostFormModel> GetPostFormModelAsync()
-        {
-            IEnumerable<TagDropDownViewModel> tags = await this._tagService
-                .LoadTagsDropDownViewAsync();
-
-            PostFormModel postFormModel = new PostFormModel()
-            {
-                Tags = tags
-            };
-
-            return postFormModel;
-        }
-
-        public async Task CreatePostAsync(PostFormModel inputModel, string userId)
+        public async Task CreatePostAsync(PostFormRequestData requestData, string userId)
         {
             Post postToCreate = new Post()
             {
-                Title = inputModel.Title,
-                Content = inputModel.Content,
+                Title = requestData.Title,
+                Content = requestData.Content,
                 CreatedOn = DateTime.UtcNow,
-                TagId = inputModel.TagId,
+                TagId = requestData.TagId,
                 UserId = userId
             };
 
@@ -104,7 +91,7 @@ namespace SimpleMedia.Services
             await this._dbContext.SaveChangesAsync();
         }
 
-        public async Task<PostDetailsViewModel?> GetPostDetailsAsync(int postId, string? userId)
+        public async Task<PostExtendedDataResponseModel?> GetPostDetailsAsync(int postId, string? userId)
         {
             Post? post = await this._dbContext.Posts
                 .Include(p => p.User)
@@ -119,23 +106,23 @@ namespace SimpleMedia.Services
                 return null;
             }
 
-            PostDetailsViewModel postDetails = new PostDetailsViewModel()
+            PostExtendedDataResponseModel postDetails = new PostExtendedDataResponseModel()
             {
                 Id = post.Id,
                 Title = post.Title,
                 Content = post.Content,
                 UserName = post.User.UserName!,
-                CreatedOn = post.CreatedOn.ToString(DateTimeFormat),
+                CreatedOn = post.CreatedOn,
                 LikesCount = post.PostLikes.Count,
                 TagName = post.Tag.Name,
                 LikedByCurrentUser = userId != null && post.PostLikes.Any(pl => pl.UserId == userId),
                 Comments = post.Comments
                     .OrderBy(c => c.CreatedOn)
-                    .Select(c => new CommentAllViewModel()
+                    .Select(c => new GetAllCommentsResponseModel()
                     {
                         UserName = c.User.UserName!,
                         Content = c.Content,
-                        CreatedOn = c.CreatedOn.ToString(DateTimeFormat)
+                        CreatedOn = c.CreatedOn
                     })
                     .ToArray()
             };
@@ -143,7 +130,7 @@ namespace SimpleMedia.Services
             return postDetails;
         }
 
-        public async Task<PostFormModel?> GetPostForEditingAsync(int postId, string userId)
+        public async Task<PostFormDataResponseModel?> GetPostForEditingAsync(int postId, string userId)
         {
             Post? post = await this._dbContext.Posts
                 .FindAsync(postId);
@@ -158,7 +145,7 @@ namespace SimpleMedia.Services
                 throw new UnauthorizedAccessException("You cannot edit a post that isn't your own!");
             }
 
-            PostFormModel postToEditForm = new PostFormModel()
+            PostFormDataResponseModel postToEditForm = new PostFormDataResponseModel()
             {
                 Title = post.Title,
                 Content = post.Content,
@@ -170,7 +157,7 @@ namespace SimpleMedia.Services
             return postToEditForm;
         }
 
-        public async Task EditPostAsync(int postId, PostFormModel model)
+        public async Task EditPostAsync(int postId, PostFormRequestData requestData)
         {
             Post? post = await this._dbContext.Posts
                 .FindAsync(postId);
@@ -180,14 +167,14 @@ namespace SimpleMedia.Services
                 throw new InvalidOperationException("Post not found.");
             }
 
-            post.Title = model.Title;
-            post.Content = model.Content;
-            post.TagId = model.TagId;
+            post.Title = requestData.Title;
+            post.Content = requestData.Content;
+            post.TagId = requestData.TagId;
 
             await this._dbContext.SaveChangesAsync();
         }
 
-        public async Task<PostDeleteViewModel?> GetPostForDeletion(int postId, string userId)
+        public async Task<PostDeleteResponseModel?> GetPostForDeletion(int postId, string userId)
         {
             Post? post = await this._dbContext.Posts
                 .Include(p => p.User)
@@ -203,12 +190,12 @@ namespace SimpleMedia.Services
                 throw new UnauthorizedAccessException("You cannot delete a post that isn't your own!");
             }
 
-            PostDeleteViewModel postToDelete = new PostDeleteViewModel()
+            PostDeleteResponseModel postToDelete = new PostDeleteResponseModel()
             {
                 Id = post.Id,
                 Title = post.Title,
                 UserName = post.User.UserName!,
-                CreatedOn = post.CreatedOn.ToString(DateTimeFormat)
+                CreatedOn = post.CreatedOn
             };
 
             return postToDelete;

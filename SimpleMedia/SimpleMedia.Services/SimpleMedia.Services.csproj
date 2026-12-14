@@ -10,7 +10,7 @@
     <ProjectReference Include="..\SimpleMedia.Common\SimpleMedia.Common.csproj" />
     <ProjectReference Include="..\SimpleMedia.Data.Models\SimpleMedia.Data.Models.csproj" />
     <ProjectReference Include="..\SimpleMedia.Data\SimpleMedia.Data.csproj" />
-    <ProjectReference Include="..\SimpleMedia.Web.ViewModels\SimpleMedia.Web.ViewModels.csproj" />
+    <ProjectReference Include="..\SimpleMedia.Services.DTOs\SimpleMedia.Services.DTOs.csproj" />
   </ItemGroup>
 
 </Project>

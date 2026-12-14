@@ -2,7 +2,8 @@
 using SimpleMedia.Data;
 using SimpleMedia.Data.Models;
 using SimpleMedia.Services.Contracts;
-using SimpleMedia.Web.ViewModels.Comment;
+using SimpleMedia.Services.DTOs.Comment.Request;
+using SimpleMedia.Services.DTOs.Comment.Response;
 
 namespace SimpleMedia.Services
 {
@@ -15,7 +16,7 @@ namespace SimpleMedia.Services
             this._dbContext = dbContext;
         }
 
-        public async Task<CommentFormModel> GetCommentFormModelAsync(int postId)
+        public async Task<CommentFormDataResponseModel> GetCommentFormModelAsync(int postId)
         {
             Post? postExists = await this._dbContext.Posts
                 .Include(p => p.User)
@@ -25,16 +26,16 @@ namespace SimpleMedia.Services
                 throw new InvalidOperationException("This post does not exist!");
             }
 
-            CommentFormModel commentFormModel = new CommentFormModel()
+            CommentFormDataResponseModel commentFormResponseData = new CommentFormDataResponseModel()
             {
                 PostId = postExists.Id,
                 PostAuthorUserName = postExists.User.UserName!
             };
 
-            return commentFormModel;
+            return commentFormResponseData;
         }
 
-        public async Task AddCommentAsync(CommentFormModel commentForm, string userId)
+        public async Task AddCommentAsync(CommentFormRequestData commentForm, string userId)
         {
             Comment comment = new Comment()
             {

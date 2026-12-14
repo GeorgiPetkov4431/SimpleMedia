@@ -1,7 +1,13 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SimpleMedia.Services.Contracts;
+using SimpleMedia.Services.DTOs.Post.Request;
+using SimpleMedia.Services.DTOs.Post.Response;
+using SimpleMedia.Services.DTOs.Tag.Response;
+using SimpleMedia.Web.ViewModels.Comment;
 using SimpleMedia.Web.ViewModels.Post;
+using SimpleMedia.Web.ViewModels.Tag;
+using static SimpleMedia.Common.ApplicationConstants;
 
 namespace SimpleMedia.Controllers
 {
@@ -28,21 +34,36 @@ namespace SimpleMedia.Controllers
         [HttpGet]
         public async Task<IActionResult> All(string? keyword, int? tagId)
         {
-            IEnumerable<PostAllViewModel> allposts = await this._postService
+            IEnumerable<GetAllPostsResponseModel> allPostsResponse = await this._postService
                 .GetAllPostsAsync(keyword, tagId);
+
+            IEnumerable<PostAllViewModel> allPosts = allPostsResponse
+                .Select(p => new PostAllViewModel()
+                {
+                    Id = p.Id,
+                    Title = p.Title,
+                    UserName = p.UserName,
+                    CreatedOn = p.CreatedOn.ToString(DateTimeFormat),
+                    LikesCount = p.LikesCount,
+                    TagName = p.TagName
+                })
+                .ToArray();
 
             ViewData["AllTags"] = await this._tagService
                 .LoadTagsDropDownViewAsync();
             ViewData["SelectedTagId"] = tagId;
 
-            return View(allposts);
+            return View(allPosts);
         }
 
         [HttpGet]
         public async Task<IActionResult> Create()
         {
-            PostFormModel postFormModel = await this._postService
-                .GetPostFormModelAsync();
+
+            PostFormModel postFormModel = new PostFormModel()
+            {
+                Tags = await GetTagsAsync()
+            };
 
             return View(postFormModel);
         }
@@ -54,8 +75,7 @@ namespace SimpleMedia.Controllers
             {
                 ModelState.AddModelError(string.Empty, "There was an error with your submission.");
 
-                model.Tags = await this._tagService
-                    .LoadTagsDropDownViewAsync();
+                model.Tags = await GetTagsAsync();
                 return View(model);
             }
 
@@ -66,15 +86,22 @@ namespace SimpleMedia.Controllers
             {
                 ModelState.AddModelError(nameof(PostFormModel.TagId), "The selected tag does not exist.");
 
-                model.Tags = await this._tagService
-                    .LoadTagsDropDownViewAsync();
+                model.Tags = await GetTagsAsync();
                 return View(model);
             }
 
             try
             {
                 string userId = ValidateAuthorizedUserId(GetUserId());
-                await this._postService.CreatePostAsync(model, userId);
+
+                PostFormRequestData requestData = new PostFormRequestData()
+                {
+                    Title = model.Title,
+                    Content = model.Content,
+                    TagId = model.TagId
+                };
+
+                await this._postService.CreatePostAsync(requestData, userId);
 
                 TempData["Success"] = "Post created successfully!";
                 return RedirectToAction(nameof(All));
@@ -97,13 +124,33 @@ namespace SimpleMedia.Controllers
             }
 
             string? userId = GetUserId();
-            PostDetailsViewModel? postDetails = await this._postService
+            PostExtendedDataResponseModel? postDetailsResponse = await this._postService
                 .GetPostDetailsAsync(id.Value, userId);
 
-            if (postDetails == null)
+            if (postDetailsResponse == null)
             {
                 return NotFound();
             }
+
+            PostDetailsViewModel postDetails = new PostDetailsViewModel()
+            {
+                Id = postDetailsResponse.Id,
+                Title = postDetailsResponse.Title,
+                Content = postDetailsResponse.Content,
+                UserName = postDetailsResponse.UserName,
+                CreatedOn = postDetailsResponse.CreatedOn.ToString(DateTimeFormat),
+                TagName = postDetailsResponse.TagName,
+                LikesCount = postDetailsResponse.LikesCount,
+                LikedByCurrentUser = postDetailsResponse.LikedByCurrentUser,
+                Comments = postDetailsResponse.Comments
+                    .Select(c => new CommentAllViewModel()
+                    {
+                        Content = c.Content,
+                        UserName = c.UserName,
+                        CreatedOn = c.CreatedOn.ToString(DateTimeFormat)
+                    })
+                    .ToArray()
+            };
 
             return View(postDetails);
         }
@@ -119,13 +166,27 @@ namespace SimpleMedia.Controllers
             try
             {
                 string userId = ValidateAuthorizedUserId(GetUserId());
-                PostFormModel? postForEditing = await this._postService
+                PostFormDataResponseModel? postForEditingModel = await this._postService
                     .GetPostForEditingAsync(id.Value, userId);
 
-                if (postForEditing == null)
+                if (postForEditingModel == null)
                 {
                     return NotFound();
                 }
+
+                PostFormModel postForEditing = new PostFormModel()
+                {
+                    Title = postForEditingModel.Title,
+                    Content = postForEditingModel.Content,
+                    TagId = postForEditingModel.TagId,
+                    Tags = postForEditingModel.Tags
+                        .Select(t => new TagDropDownViewModel()
+                        {
+                            Id = t.Id,
+                            Name = t.Name
+                        })
+                        .ToArray()
+                };
 
                 return View(postForEditing);
             }
@@ -156,8 +217,7 @@ namespace SimpleMedia.Controllers
             {
                 ModelState.AddModelError(string.Empty, "There was an error with your submission.");
 
-                model.Tags = await this._tagService
-                    .LoadTagsDropDownViewAsync();
+                model.Tags = await GetTagsAsync();
                 return View(model);
             }
 
@@ -167,15 +227,21 @@ namespace SimpleMedia.Controllers
             {
                 ModelState.AddModelError(nameof(PostFormModel.TagId), "The selected tag does not exist.");
 
-                model.Tags = await this._tagService
-                    .LoadTagsDropDownViewAsync();
+                model.Tags = await GetTagsAsync();
                 return View(model);
             }
 
             try
             {
+                PostFormRequestData requestData = new PostFormRequestData()
+                {
+                    Title = model.Title,
+                    Content = model.Content,
+                    TagId = model.TagId
+                };
+
                 await this._postService
-                    .EditPostAsync(id.Value, model);
+                    .EditPostAsync(id.Value, requestData);
 
                 TempData["Success"] = "Post edited successfully!";
             }
@@ -198,13 +264,21 @@ namespace SimpleMedia.Controllers
             try
             {
                 string userId = ValidateAuthorizedUserId(GetUserId());
-                PostDeleteViewModel? postForDeletion = await this._postService
+                PostDeleteResponseModel? postDeleteResponse = await this._postService
                 .GetPostForDeletion(id.Value, userId);
 
-                if (postForDeletion == null)
+                if (postDeleteResponse == null)
                 {
                     return NotFound();
                 }
+
+                PostDeleteViewModel postForDeletion = new PostDeleteViewModel()
+                {
+                    Id = postDeleteResponse.Id,
+                    Title = postDeleteResponse.Title,
+                    UserName = postDeleteResponse.UserName,
+                    CreatedOn = postDeleteResponse.CreatedOn.ToString(DateTimeFormat)
+                };
 
                 return View(postForDeletion);
             }
@@ -273,6 +347,22 @@ namespace SimpleMedia.Controllers
 
                 return RedirectToAction(nameof(All));
             }
+        }
+
+        private async Task<IEnumerable<TagDropDownViewModel>> GetTagsAsync()
+        {
+            IEnumerable<TagDropDownResponseModel> tagsResponse = await this._tagService
+                .LoadTagsDropDownViewAsync();
+
+            IEnumerable<TagDropDownViewModel> tags = tagsResponse
+                .Select(t => new TagDropDownViewModel()
+                {
+                    Id = t.Id,
+                    Name = t.Name
+                })
+                .ToArray();
+
+            return tags;
         }
     }
 }

@@ -1,10 +1,10 @@
-﻿using SimpleMedia.Web.ViewModels.Like;
+﻿using SimpleMedia.Services.DTOs.Like.Response;
 
 namespace SimpleMedia.Services.Contracts
 {
     public interface ILikeService
     {
-        Task<IEnumerable<LikeAllViewModel>> GetAllLikedPostsAsync(string userId);
+        Task<IEnumerable<GetAllLikesResponseModel>> GetAllLikedPostsAsync(string userId);
 
         Task LikePostAsync(int postId, string userId);
     }
