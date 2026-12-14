@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using SimpleMedia.Data;
 using SimpleMedia.Data.Models;
+using SimpleMedia.Data.Repository.Contracts;
 using SimpleMedia.Services.Contracts;
 using SimpleMedia.Services.DTOs.Like.Response;
 
@@ -8,16 +8,20 @@ namespace SimpleMedia.Services
 {
     public class LikeService : ILikeService
     {
-        private readonly SimpleMediaDbContext _dbContext;
+        private readonly ILikeRepository _likeRepository;
+        private readonly IPostRepository _postRepository;
 
-        public LikeService(SimpleMediaDbContext dbContext)
+        public LikeService(ILikeRepository likeRepository, IPostRepository postRepository)
         {
-            _dbContext = dbContext;
+            this._likeRepository = likeRepository;
+            this._postRepository = postRepository;
         }
 
         public async Task<IEnumerable<GetAllLikesResponseModel>> GetAllLikedPostsAsync(string userId)
         {
-            IEnumerable<GetAllLikesResponseModel> likedPosts = await this._dbContext.PostLikes
+            IEnumerable<GetAllLikesResponseModel> likedPosts = await this._likeRepository
+                .AllAsNoTracking()
+                //.Include(pl => pl.Post)
                 .OrderByDescending(pl => pl.LikedOn)
                 .Where(pl => pl.UserId == userId)
                 .Select(pl => new GetAllLikesResponseModel()
@@ -34,7 +38,8 @@ namespace SimpleMedia.Services
 
         public async Task LikePostAsync(int postId, string userId)
         {
-            bool postExists = await this._dbContext.Posts
+            bool postExists = await this._postRepository
+                .AllAsNoTracking()
                 .AnyAsync(p => p.Id == postId);
 
             if (!postExists)
@@ -42,7 +47,8 @@ namespace SimpleMedia.Services
                 throw new InvalidOperationException("Post not found!");
             }
 
-            PostLike? alreadyLiked = await this._dbContext.PostLikes
+            PostLike? alreadyLiked = await this._likeRepository
+                .AllAsNoTracking()
                 .FirstOrDefaultAsync(pl => pl.UserId == userId && pl.PostId == postId);
 
             if (alreadyLiked == null)
@@ -54,14 +60,14 @@ namespace SimpleMedia.Services
                     LikedOn = DateTime.UtcNow
                 };
 
-                await this._dbContext.PostLikes.AddAsync(postLike);
+                await this._likeRepository.AddAsync(postLike);
             }
             else
             {
-                this._dbContext.PostLikes.Remove(alreadyLiked);
+                this._likeRepository.Remove(alreadyLiked);
             }
 
-            await this._dbContext.SaveChangesAsync();
+            await this._likeRepository.SaveChangesAsync();
         }
     }
 }

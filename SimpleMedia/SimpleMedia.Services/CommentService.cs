@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using SimpleMedia.Data;
 using SimpleMedia.Data.Models;
+using SimpleMedia.Data.Repository.Contracts;
 using SimpleMedia.Services.Contracts;
 using SimpleMedia.Services.DTOs.Comment.Request;
 using SimpleMedia.Services.DTOs.Comment.Response;
@@ -9,18 +9,22 @@ namespace SimpleMedia.Services
 {
     public class CommentService : ICommentService
     {
-        private readonly SimpleMediaDbContext _dbContext;
+        private readonly ICommentRepository _commentRepository;
+        private readonly IPostRepository _postRepository;
 
-        public CommentService(SimpleMediaDbContext dbContext)
+        public CommentService(ICommentRepository commentRepository, IPostRepository postRepository)
         {
-            this._dbContext = dbContext;
+            this._commentRepository = commentRepository;
+            this._postRepository = postRepository;
         }
 
         public async Task<CommentFormDataResponseModel> GetCommentFormModelAsync(int postId)
         {
-            Post? postExists = await this._dbContext.Posts
+            Post? postExists = await this._postRepository
+                .AllAsNoTracking()
                 .Include(p => p.User)
                 .FirstOrDefaultAsync(p => p.Id == postId);
+
             if (postExists == null)
             {
                 throw new InvalidOperationException("This post does not exist!");
@@ -45,8 +49,8 @@ namespace SimpleMedia.Services
                 PostId = commentForm.PostId
             };
 
-            await this._dbContext.Comments.AddAsync(comment);
-            await this._dbContext.SaveChangesAsync();
+            await this._commentRepository.AddAsync(comment);
+            await this._commentRepository.SaveChangesAsync();
         }
     }
 }

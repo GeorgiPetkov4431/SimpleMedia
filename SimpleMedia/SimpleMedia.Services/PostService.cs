@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using SimpleMedia.Data;
 using SimpleMedia.Data.Models;
+using SimpleMedia.Data.Repository.Contracts;
 using SimpleMedia.Services.Contracts;
 using SimpleMedia.Services.DTOs.Comment.Response;
 using SimpleMedia.Services.DTOs.Post.Request;
@@ -11,19 +11,20 @@ namespace SimpleMedia.Services
 {
     public class PostService : IPostService
     {
-        private readonly SimpleMediaDbContext _dbContext;
+        private readonly IPostRepository _postRepository;
 
         private readonly ITagService _tagService;
 
-        public PostService(SimpleMediaDbContext dbContext, ITagService tagService)
+        public PostService(IPostRepository postRepository, ITagService tagService)
         {
-            this._dbContext = dbContext;
+            this._postRepository = postRepository;
             this._tagService = tagService;
         }
 
         public async Task<IEnumerable<GetAllPostsResponseModel>> GetAllPostsAsync(string? keyword, int? tagId)
         {
-            IQueryable<Post> query = this._dbContext.Posts
+            IQueryable<Post> query = this._postRepository
+                .AllAsNoTracking()
                 .OrderByDescending(p => p.CreatedOn)
                 .ThenBy(p => p.Title)
                 .ThenBy(p => p.User.UserName);
@@ -57,7 +58,8 @@ namespace SimpleMedia.Services
 
         public async Task<IEnumerable<GetAllPostsResponseModel>?> GetTopPostsAsync()
         {
-            IEnumerable<GetAllPostsResponseModel> topPosts = await this._dbContext.Posts
+            IEnumerable<GetAllPostsResponseModel> topPosts = await this._postRepository
+                .AllAsNoTracking()
                 .OrderByDescending(p => p.PostLikes.Count)
                 .ThenByDescending(p => p.CreatedOn)
                 .Where(p => p.CreatedOn >= DateTime.UtcNow.AddDays(-7) && p.PostLikes.Count > 0)
@@ -87,13 +89,14 @@ namespace SimpleMedia.Services
                 UserId = userId
             };
 
-            await this._dbContext.Posts.AddAsync(postToCreate);
-            await this._dbContext.SaveChangesAsync();
+            await this._postRepository.AddAsync(postToCreate);
+            await this._postRepository.SaveChangesAsync();
         }
 
         public async Task<PostExtendedDataResponseModel?> GetPostDetailsAsync(int postId, string? userId)
         {
-            Post? post = await this._dbContext.Posts
+            Post? post = await this._postRepository
+                .AllAsNoTracking()
                 .Include(p => p.User)
                 .Include(p => p.PostLikes)
                 .Include(p => p.Tag)
@@ -132,8 +135,9 @@ namespace SimpleMedia.Services
 
         public async Task<PostFormDataResponseModel?> GetPostForEditingAsync(int postId, string userId)
         {
-            Post? post = await this._dbContext.Posts
-                .FindAsync(postId);
+            Post? post = await this._postRepository
+                .AllAsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == postId);
 
             if (post == null)
             {
@@ -159,8 +163,9 @@ namespace SimpleMedia.Services
 
         public async Task EditPostAsync(int postId, PostFormRequestData requestData)
         {
-            Post? post = await this._dbContext.Posts
-                .FindAsync(postId);
+            Post? post = await this._postRepository
+                .AllAsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == postId);
 
             if (post == null)
             {
@@ -171,12 +176,13 @@ namespace SimpleMedia.Services
             post.Content = requestData.Content;
             post.TagId = requestData.TagId;
 
-            await this._dbContext.SaveChangesAsync();
+            await this._postRepository.SaveChangesAsync();
         }
 
         public async Task<PostDeleteResponseModel?> GetPostForDeletion(int postId, string userId)
         {
-            Post? post = await this._dbContext.Posts
+            Post? post = await this._postRepository
+                .AllAsNoTracking()
                 .Include(p => p.User)
                 .FirstOrDefaultAsync(p => p.Id == postId);
 
@@ -203,16 +209,17 @@ namespace SimpleMedia.Services
 
         public async Task DeletePostAsync(int id)
         {
-            Post? post = await this._dbContext.Posts
-                .FindAsync(id);
+            Post? post = await this._postRepository
+                .AllAsNoTracking()
+                .FirstOrDefaultAsync(p => p.Id == id);
 
             if (post == null)
             {
                 throw new InvalidOperationException("Post not found!");
             }
 
-            this._dbContext.Posts.Remove(post);
-            await this._dbContext.SaveChangesAsync();
+            this._postRepository.Remove(post);
+            await this._postRepository.SaveChangesAsync();
         }
     }
 }

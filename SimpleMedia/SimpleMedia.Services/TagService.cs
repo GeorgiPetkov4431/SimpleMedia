@@ -1,5 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using SimpleMedia.Data;
+using SimpleMedia.Data.Repository.Contracts;
 using SimpleMedia.Services.Contracts;
 using SimpleMedia.Services.DTOs.Tag.Response;
 
@@ -7,16 +7,17 @@ namespace SimpleMedia.Services
 {
     public class TagService : ITagService
     {
-        private readonly SimpleMediaDbContext _dbContext;
+        private readonly ITagRepository _tagRepository;
 
-        public TagService(SimpleMediaDbContext dbContext)
+        public TagService(ITagRepository tagRepository)
         {
-            this._dbContext = dbContext;
+            this._tagRepository = tagRepository;
         }
 
         public async Task<IEnumerable<TagDropDownResponseModel>> LoadTagsDropDownViewAsync()
         {
-            IEnumerable<TagDropDownResponseModel> tagsDropDownView = await this._dbContext.Tags
+            IEnumerable<TagDropDownResponseModel> tagsDropDownView = await this._tagRepository
+                .AllAsNoTracking()
                 .OrderBy(t => t.Id)
                 .Select(t => new TagDropDownResponseModel()
                 {
@@ -30,7 +31,8 @@ namespace SimpleMedia.Services
 
         public async Task<bool> CheckTagExists(int tagId)
         {
-            return await this._dbContext.Tags
+            return await this._tagRepository
+                .AllAsNoTracking()
                 .AnyAsync(t => t.Id == tagId);
         }
     }

@@ -1,6 +1,8 @@
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using SimpleMedia.Data;
+using SimpleMedia.Data.Repository;
+using SimpleMedia.Data.Repository.Contracts;
 using SimpleMedia.Services;
 using SimpleMedia.Services.Contracts;
 
@@ -26,6 +28,12 @@ namespace SimpleMedia
                 ConfigureIdentityOptions(options, builder.Configuration);
             })
                 .AddEntityFrameworkStores<SimpleMediaDbContext>();
+
+            // Use DI for Repositories Here:
+            builder.Services.AddScoped<IPostRepository, PostRepository>();
+            builder.Services.AddScoped<ICommentRepository, CommentRepository>();
+            builder.Services.AddScoped<ILikeRepository, LikeRepository>();
+            builder.Services.AddScoped<ITagRepository, TagRepository>();
 
             // Use DI for Services Here:
             builder.Services.AddScoped<IPostService, PostService>();
