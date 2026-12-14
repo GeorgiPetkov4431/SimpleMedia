@@ -256,6 +256,36 @@ namespace SimpleMedia.Data.Migrations
                     b.ToTable("Comments");
                 });
 
+            modelBuilder.Entity("SimpleMedia.Data.Models.Group", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("CreatedOn")
+                        .HasColumnType("datetime2");
+
+                    b.Property<string>("Description")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("GroupOwnerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("nvarchar(50)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GroupOwnerId");
+
+                    b.ToTable("Group");
+                });
+
             modelBuilder.Entity("SimpleMedia.Data.Models.Post", b =>
                 {
                     b.Property<int>("Id")
@@ -272,6 +302,9 @@ namespace SimpleMedia.Data.Migrations
                     b.Property<DateTime>("CreatedOn")
                         .HasColumnType("datetime2");
 
+                    b.Property<Guid?>("GroupId")
+                        .HasColumnType("uniqueidentifier");
+
                     b.Property<int>("TagId")
                         .HasColumnType("int");
 
@@ -285,6 +318,8 @@ namespace SimpleMedia.Data.Migrations
                         .HasColumnType("nvarchar(450)");
 
                     b.HasKey("Id");
+
+                    b.HasIndex("GroupId");
 
                     b.HasIndex("TagId");
 
@@ -374,6 +409,24 @@ namespace SimpleMedia.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("SimpleMedia.Data.Models.UserGroup", b =>
+                {
+                    b.Property<string>("UserId")
+                        .HasColumnType("nvarchar(450)");
+
+                    b.Property<Guid>("GroupId")
+                        .HasColumnType("uniqueidentifier");
+
+                    b.Property<DateTime>("JoinedOn")
+                        .HasColumnType("datetime2");
+
+                    b.HasKey("UserId", "GroupId");
+
+                    b.HasIndex("GroupId");
+
+                    b.ToTable("UserGroup");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -444,8 +497,23 @@ namespace SimpleMedia.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("SimpleMedia.Data.Models.Group", b =>
+                {
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "GroupOwner")
+                        .WithMany()
+                        .HasForeignKey("GroupOwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("GroupOwner");
+                });
+
             modelBuilder.Entity("SimpleMedia.Data.Models.Post", b =>
                 {
+                    b.HasOne("SimpleMedia.Data.Models.Group", "Group")
+                        .WithMany("Posts")
+                        .HasForeignKey("GroupId");
+
                     b.HasOne("SimpleMedia.Data.Models.Tag", "Tag")
                         .WithMany("Posts")
                         .HasForeignKey("TagId")
@@ -457,6 +525,8 @@ namespace SimpleMedia.Data.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.Navigation("Group");
 
                     b.Navigation("Tag");
 
@@ -480,6 +550,32 @@ namespace SimpleMedia.Data.Migrations
                     b.Navigation("Post");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SimpleMedia.Data.Models.UserGroup", b =>
+                {
+                    b.HasOne("SimpleMedia.Data.Models.Group", "Group")
+                        .WithMany("Members")
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Group");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("SimpleMedia.Data.Models.Group", b =>
+                {
+                    b.Navigation("Members");
+
+                    b.Navigation("Posts");
                 });
 
             modelBuilder.Entity("SimpleMedia.Data.Models.Post", b =>

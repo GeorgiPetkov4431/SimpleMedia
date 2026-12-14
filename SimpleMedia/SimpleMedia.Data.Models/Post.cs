@@ -34,6 +34,11 @@ namespace SimpleMedia.Data.Models
 
         public virtual IdentityUser User { get; set; } = null!;
 
+        [ForeignKey(nameof(Group))]
+        public Guid? GroupId { get; set; }
+
+        public virtual Group? Group { get; set; }
+
         public virtual ICollection<Comment> Comments { get; set; }
             = new List<Comment>();
 
