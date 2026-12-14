@@ -19,6 +19,10 @@ namespace SimpleMedia.Data
 
         public virtual DbSet<Tag> Tags { get; set; } = null!;
 
+        public virtual DbSet<Group> Groups { get; set; } = null!;
+
+        public virtual DbSet<UserGroup> UserGroups { get; set; } = null!;
+
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
             base.OnModelCreating(modelBuilder);
