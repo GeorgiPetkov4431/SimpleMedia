@@ -34,12 +34,15 @@ namespace SimpleMedia
             builder.Services.AddScoped<ICommentRepository, CommentRepository>();
             builder.Services.AddScoped<ILikeRepository, LikeRepository>();
             builder.Services.AddScoped<ITagRepository, TagRepository>();
+            builder.Services.AddScoped<IGroupRepository, GroupRepository>();
+            builder.Services.AddScoped<IUserGroupRepository, UserGroupRepository>();
 
             // Use DI for Services Here:
             builder.Services.AddScoped<IPostService, PostService>();
             builder.Services.AddScoped<ILikeService, LikeService>();
             builder.Services.AddScoped<ICommentService, CommentService>();
             builder.Services.AddScoped<ITagService, TagService>();
+            builder.Services.AddScoped<IGroupService, GroupService>();
 
             builder.Services.AddControllersWithViews();
 

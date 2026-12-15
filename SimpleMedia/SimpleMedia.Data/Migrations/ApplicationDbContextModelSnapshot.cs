@@ -283,7 +283,7 @@ namespace SimpleMedia.Data.Migrations
 
                     b.HasIndex("GroupOwnerId");
 
-                    b.ToTable("Group");
+                    b.ToTable("Groups");
                 });
 
             modelBuilder.Entity("SimpleMedia.Data.Models.Post", b =>
@@ -424,7 +424,7 @@ namespace SimpleMedia.Data.Migrations
 
                     b.HasIndex("GroupId");
 
-                    b.ToTable("UserGroup");
+                    b.ToTable("UserGroups");
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
