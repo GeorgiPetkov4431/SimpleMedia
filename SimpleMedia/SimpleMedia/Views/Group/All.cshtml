@@ -1,6 +1,22 @@
 ﻿@model IEnumerable<GroupAllViewModel>
 @{
 	ViewData["Title"] = "All Groups";
+	string? errorMessage = TempData["Error"]?.ToString();
+	string? successMessage = TempData["Success"]?.ToString();
+}
+
+@if (!string.IsNullOrWhiteSpace(errorMessage))
+{
+	<div class="alert alert-danger" role="alert">
+		@errorMessage
+	</div>
+}
+
+@if (!string.IsNullOrWhiteSpace(successMessage))
+{
+	<div class="alert alert-success" role="alert">
+		@successMessage
+	</div>
 }
 
 <div class="container mt-4">
