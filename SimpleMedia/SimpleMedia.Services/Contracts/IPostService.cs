@@ -17,7 +17,7 @@ namespace SimpleMedia.Services.Contracts
 
         Task EditPostAsync(int postId, PostFormRequestData requestData);
 
-        Task<PostDeleteResponseModel?> GetPostForDeletion(int postId, string userId);
+        Task<PostDeleteResponseModel?> GetPostForDeletionAsync(int postId, string userId);
 
         Task DeletePostAsync(int postId);
     }

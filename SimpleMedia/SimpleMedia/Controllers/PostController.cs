@@ -285,7 +285,7 @@ namespace SimpleMedia.Controllers
             {
                 string userId = ValidateAuthorizedUserId(GetUserId());
                 PostDeleteResponseModel? postDeleteResponse = await this._postService
-                .GetPostForDeletion(id.Value, userId);
+                    .GetPostForDeletionAsync(id.Value, userId);
 
                 if (postDeleteResponse == null)
                 {
@@ -332,7 +332,8 @@ namespace SimpleMedia.Controllers
             
             try
             {
-                await this._postService.DeletePostAsync(id.Value);
+                await this._postService
+                    .DeletePostAsync(id.Value);
 
                 TempData["Success"] = "Post deleted successfully!";
                 return RedirectToAction(nameof(All));

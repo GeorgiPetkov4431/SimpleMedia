@@ -181,7 +181,7 @@ namespace SimpleMedia.Services
             await this._postRepository.SaveChangesAsync();
         }
 
-        public async Task<PostDeleteResponseModel?> GetPostForDeletion(int postId, string userId)
+        public async Task<PostDeleteResponseModel?> GetPostForDeletionAsync(int postId, string userId)
         {
             Post? post = await this._postRepository
                 .AllAsNoTracking()
