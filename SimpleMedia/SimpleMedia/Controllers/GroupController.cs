@@ -276,5 +276,63 @@ namespace SimpleMedia.Controllers
                 return RedirectToAction(nameof(All));
             }
         }
+
+        [HttpPost]
+        public async Task<IActionResult> Join([FromRoute] Guid? id)
+        {
+            if (id == null)
+            {
+                return BadRequest();
+            }
+
+            try
+            {
+                string userId = ValidateAuthorizedUserId(GetUserId());
+                await this._groupService
+                    .JoinGroupAsync(id.Value, userId);
+
+                return RedirectToAction(nameof(Details), new { id });
+            }
+            catch (InvalidOperationException e)
+            {
+                TempData["Error"] = e.Message;
+
+                return RedirectToAction(nameof(All));
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Leave([FromRoute] Guid? id)
+        {
+            if (id == null)
+            {
+                return BadRequest();
+            }
+
+            try
+            {
+                string userId = ValidateAuthorizedUserId(GetUserId());
+                await this._groupService
+                    .LeaveGroupAsync(id.Value, userId);
+
+                bool groupExists = await this._groupService
+                    .CheckGroupExists(id.Value);
+
+                if (!groupExists)
+                {
+                    return RedirectToAction(nameof(All));
+                }
+                else
+                {
+                    return RedirectToAction(nameof(Details), new { id });
+                }
+            }
+            catch (InvalidOperationException e)
+            {
+                TempData["Error"] = e.Message;
+
+                return RedirectToAction(nameof(All));
+            }
+        }
     }
 }

@@ -19,6 +19,10 @@ namespace SimpleMedia.Services.Contracts
 
         Task DeleteGroupAsync(Guid groupId);
 
+        Task JoinGroupAsync(Guid groupId, string userId);
+
+        Task LeaveGroupAsync(Guid groupId, string userId);
+
         Task<IEnumerable<GroupDropDownResponseModel>> GetJoinedGroupsAsync(string userId);
 
         Task<bool> CheckGroupExists(Guid groupId);

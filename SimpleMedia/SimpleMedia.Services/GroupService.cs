@@ -66,7 +66,7 @@ namespace SimpleMedia.Services
         public async Task<GroupExtendedDataResponseModel?> GetGroupDetailsAsync(Guid id, string? userId)
         {
             GroupExtendedDataResponseModel? groupDetails = null;
-            Group? group = this._groupRepository
+            Group? group = await this._groupRepository
                 .AllAsNoTracking()
                 .Include(g => g.Members)
                 .Include(g => g.Posts)
@@ -77,7 +77,7 @@ namespace SimpleMedia.Services
                 .ThenInclude(p => p.User)
                 .Include(g => g.GroupOwner)
                 .Where(g => g.Id == id)
-                .FirstOrDefault();
+                .FirstOrDefaultAsync();
 
             if (group != null)
             {
@@ -150,9 +150,9 @@ namespace SimpleMedia.Services
 
         public async Task<GroupDeleteResponseModel?> GetGroupForDeletionAsync(Guid id, string userId)
         {
-            Group? group = this._groupRepository
+            Group? group = await this._groupRepository
                 .AllAsNoTracking()
-                .FirstOrDefault(g => g.Id == id);
+                .FirstOrDefaultAsync(g => g.Id == id);
 
             if (group == null)
             {
@@ -186,6 +186,72 @@ namespace SimpleMedia.Services
             }
 
             this._groupRepository.Remove(group);
+            await this._groupRepository.SaveChangesAsync();
+        }
+
+        public async Task JoinGroupAsync(Guid groupId, string userId)
+        {
+            bool groupExists = this._groupRepository
+                .AllAsNoTracking()
+                .Any(g => g.Id == groupId);
+
+            if (!groupExists)
+            {
+                throw new InvalidOperationException("Group not found!");
+            }
+
+            UserGroup newGroupMember = new UserGroup()
+            {
+                UserId = userId,
+                GroupId = groupId,
+                JoinedOn = DateTime.UtcNow
+            };
+
+            await this._userGroupRepository.AddAsync(newGroupMember);
+            await this._userGroupRepository.SaveChangesAsync();
+        }
+
+        public async Task LeaveGroupAsync(Guid groupId, string userId)
+        {
+            Group? group = await this._groupRepository
+                .AllAsNoTracking()
+                .FirstOrDefaultAsync(g => g.Id == groupId);
+
+            if (group == null)
+            {
+                throw new InvalidOperationException("Group not found!");
+            }
+
+            UserGroup? membership = await this._userGroupRepository
+                .AllAsNoTracking()
+                .FirstOrDefaultAsync(ug => ug.UserId == userId && ug.GroupId == groupId);
+
+            if (membership == null)
+            {
+                throw new InvalidOperationException("You are not a member of this group!");
+            }
+
+            this._userGroupRepository.Remove(membership);
+
+            if (group.GroupOwnerId == userId)
+            {
+                UserGroup? nextOwner = await this._userGroupRepository
+                    .AllAsNoTracking()
+                    .Where(ug => ug.GroupId == groupId && ug.UserId != userId)
+                    .OrderBy(ug => ug.JoinedOn)
+                    .FirstOrDefaultAsync();
+
+                if (nextOwner == null)
+                {
+                    this._groupRepository.Remove(group);
+                }
+                else
+                {
+                    group.GroupOwnerId = nextOwner.UserId;
+                    this._groupRepository.Update(group);
+                }
+            }
+
             await this._groupRepository.SaveChangesAsync();
         }
 
