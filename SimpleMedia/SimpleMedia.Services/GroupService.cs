@@ -105,6 +105,49 @@ namespace SimpleMedia.Services
             return groupDetails;
         }
 
+        public async Task<GroupFormDataResponseModel?> GetGroupForEditingAsync(Guid id, string userId)
+        {
+            Group? group = await this._groupRepository
+                .AllAsNoTracking()
+                .FirstOrDefaultAsync(g => g.Id == id);
+
+            if (group == null)
+            {
+                return null;
+            }
+
+            if (group.GroupOwnerId != userId)
+            {
+                throw new UnauthorizedAccessException("You cannot edit a group you do not own!");
+            }
+
+            GroupFormDataResponseModel response = new GroupFormDataResponseModel()
+            {
+                Name = group.Name,
+                Description = group.Description
+            };
+
+            return response;
+        }
+
+        public async Task EditGroupAsync(Guid groupId, GroupFormRequestData requestData)
+        {
+            Group? group = this._groupRepository
+                .AllAsNoTracking()
+                .FirstOrDefault(g => g.Id == groupId);
+
+            if (group == null)
+            {
+                throw new InvalidOperationException("Group not found.");
+            }
+
+            group.Name = requestData.Name;
+            group.Description = requestData.Description;
+
+            this._groupRepository.Update(group);
+            await this._groupRepository.SaveChangesAsync();
+        }
+
         public async Task<IEnumerable<GroupDropDownResponseModel>> GetJoinedGroupsAsync(string userId)
         {
             IEnumerable<GroupDropDownResponseModel> joinedGroups = await this._userGroupRepository

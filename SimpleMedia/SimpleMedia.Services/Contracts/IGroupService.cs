@@ -11,6 +11,10 @@ namespace SimpleMedia.Services.Contracts
 
         Task<GroupExtendedDataResponseModel?> GetGroupDetailsAsync(Guid id, string? userId);
 
+        Task<GroupFormDataResponseModel?> GetGroupForEditingAsync(Guid id, string userId);
+
+        Task EditGroupAsync(Guid groupId, GroupFormRequestData requestData);
+
         Task<IEnumerable<GroupDropDownResponseModel>> GetJoinedGroupsAsync(string userId);
 
         Task<bool> CheckGroupExists(Guid groupId);

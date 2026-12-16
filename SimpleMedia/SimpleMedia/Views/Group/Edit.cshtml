@@ -1,0 +1,30 @@
+﻿@model GroupFormModel
+@{
+	ViewData["Title"] = "Edit Group Details";
+}
+
+<h1>Edit Group</h1>
+
+<form asp-controller="Group" asp-action="Edit" method="post">
+
+    <div asp-validation-summary="All" class="text-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="@Model.Name" class="form-label"></label>
+        <input asp-for="@Model.Name" class="form-control" />
+        <span asp-validation-for="@Model.Name" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="@Model.Description" class="form-label"></label>
+        <textarea asp-for="@Model.Description" class="form-control" rows="5"></textarea>
+        <span asp-validation-for="@Model.Description" class="text-danger"></span>
+    </div>
+
+    <button type="submit" class="btn btn-primary">Save Changes</button>
+    <a asp-action="Details" asp-controller="Group" asp-route-id="@Context.Request.RouteValues["id"]" class="btn btn-secondary">Back</a>
+</form>
+
+@section Scripts {
+	<partial name="_ValidationScriptsPartial" />
+}

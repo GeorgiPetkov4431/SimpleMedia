@@ -125,5 +125,83 @@ namespace SimpleMedia.Controllers
 
             return View(groupDetailsViewModel);
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Edit([FromRoute] Guid? id)
+        {
+            if (id == null)
+            {
+                return BadRequest();
+            }
+
+            try
+            {
+                string userId = ValidateAuthorizedUserId(GetUserId());
+                GroupFormDataResponseModel? groupFormData = await this._groupService
+                    .GetGroupForEditingAsync(id.Value, userId);
+
+                if (groupFormData == null)
+                {
+                    return NotFound();
+                }
+
+                GroupFormModel groupFormModel = new GroupFormModel()
+                {
+                    Name = groupFormData.Name,
+                    Description = groupFormData.Description
+                };
+
+                return View(groupFormModel);
+            }
+            catch (UnauthorizedAccessException e)
+            {
+                TempData["Error"] = e.Message;
+
+                return RedirectToAction(nameof(All));
+            }
+            catch (Exception e)
+            {
+                this._logger.LogCritical(e, "An error occurred while retrieving the post for editing with ID {GroupId}.", id.Value);
+
+                this.TempData["Error"] = e.Message;
+                return RedirectToAction(nameof(All));
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Edit([FromRoute] Guid? id, [FromForm] GroupFormModel model)
+        {
+            if (id == null)
+            {
+                return BadRequest();
+            }
+
+            if (!ModelState.IsValid)
+            {
+                ModelState.AddModelError(string.Empty, "There was an error with your submission.");
+
+                return View(model);
+            }
+
+            try
+            {
+                GroupFormRequestData requestData = new GroupFormRequestData()
+                {
+                    Name = model.Name,
+                    Description = model.Description
+                };
+
+                await this._groupService
+                    .EditGroupAsync(id.Value, requestData);
+
+                TempData["Success"] = "Group edited successfully!";
+            }
+            catch (InvalidOperationException e)
+            {
+                TempData["Error"] = e.Message;
+            }
+
+            return RedirectToAction(nameof(All));
+        }
     }
 }
