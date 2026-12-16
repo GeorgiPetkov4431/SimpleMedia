@@ -54,8 +54,7 @@ namespace SimpleMedia.Controllers
                 })
                 .ToArray();
 
-            ViewData["AllTags"] = await this._tagService
-                .LoadTagsDropDownViewAsync();
+            ViewData["AllTags"] = await GetTagsAsync();
             ViewData["SelectedTagId"] = tagId;
 
             return View(allPosts);
