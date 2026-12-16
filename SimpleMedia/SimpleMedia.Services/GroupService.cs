@@ -1,6 +1,8 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using SimpleMedia.Data.Models;
 using SimpleMedia.Data.Repository.Contracts;
 using SimpleMedia.Services.Contracts;
+using SimpleMedia.Services.DTOs.Group.Request;
 using SimpleMedia.Services.DTOs.Group.Response;
 
 namespace SimpleMedia.Services
@@ -8,10 +10,12 @@ namespace SimpleMedia.Services
     public class GroupService : IGroupService
     {
         private readonly IGroupRepository _groupRepository;
+        private readonly IUserGroupRepository _userGroupRepository;
 
-        public GroupService(IGroupRepository groupRepository)
+        public GroupService(IGroupRepository groupRepository, IUserGroupRepository userGroupRepository)
         {
             this._groupRepository = groupRepository;
+            this._userGroupRepository = userGroupRepository;
         }
 
         public async Task<IEnumerable<GetAllGroupsResponseModel>> GetAllGroupsAsync()
@@ -31,6 +35,31 @@ namespace SimpleMedia.Services
                 .ToArrayAsync();
 
             return allGroupsResponseModel;
+        }
+
+        public async Task CreateGroupAsync(GroupFormRequestData requestData)
+        {
+            Group group = new Group()
+            {
+                Name = requestData.Name,
+                Description = requestData.Description,
+                CreatedOn = DateTime.UtcNow,
+                GroupOwnerId = requestData.CreatorUserId
+            };
+
+            await this._groupRepository.AddAsync(group);
+
+            UserGroup userGroup = new UserGroup()
+            {
+                GroupId = group.Id,
+                UserId = requestData.CreatorUserId,
+                JoinedOn = DateTime.UtcNow
+            };
+
+            await this._userGroupRepository.AddAsync(userGroup);
+
+            await this._groupRepository.SaveChangesAsync();
+            await this._userGroupRepository.SaveChangesAsync();
         }
     }
 }
