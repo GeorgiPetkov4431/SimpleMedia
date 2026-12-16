@@ -71,6 +71,10 @@ namespace SimpleMedia.Services
                 .Include(g => g.Members)
                 .Include(g => g.Posts)
                 .ThenInclude(p => p.PostLikes)
+                .Include(g => g.Posts)
+                .ThenInclude(p => p.Tag)
+                .Include(g => g.Posts)
+                .ThenInclude(p => p.User)
                 .Include(g => g.GroupOwner)
                 .Where(g => g.Id == id)
                 .FirstOrDefault();
