@@ -148,6 +148,47 @@ namespace SimpleMedia.Services
             await this._groupRepository.SaveChangesAsync();
         }
 
+        public async Task<GroupDeleteResponseModel?> GetGroupForDeletionAsync(Guid id, string userId)
+        {
+            Group? group = this._groupRepository
+                .AllAsNoTracking()
+                .FirstOrDefault(g => g.Id == id);
+
+            if (group == null)
+            {
+                return null;
+            }
+
+            if (group.GroupOwnerId != userId)
+            {
+                throw new UnauthorizedAccessException("You cannot delete a group that you do not own!");
+            }
+
+            GroupDeleteResponseModel response = new GroupDeleteResponseModel()
+            {
+                Id = group.Id,
+                Name = group.Name,
+                CreatedOn = group.CreatedOn
+            };
+
+            return response;
+        }
+
+        public async Task DeleteGroupAsync(Guid groupId)
+        {
+            Group? group = this._groupRepository
+                .AllAsNoTracking()
+                .FirstOrDefault(g => g.Id == groupId);
+
+            if (group == null)
+            {
+                throw new InvalidOperationException("Group not found!");
+            }
+
+            this._groupRepository.Remove(group);
+            await this._groupRepository.SaveChangesAsync();
+        }
+
         public async Task<IEnumerable<GroupDropDownResponseModel>> GetJoinedGroupsAsync(string userId)
         {
             IEnumerable<GroupDropDownResponseModel> joinedGroups = await this._userGroupRepository

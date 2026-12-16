@@ -31,9 +31,7 @@
                     @if (isOwner)
                     {
                         <a asp-controller="Group" asp-action="Edit" asp-route-id="@Model.Id" class="btn btn-info">Edit</a>
-                        <form asp-controller="Group" asp-action="Delete" asp-route-id="@Model.Id" method="post">
-                            <button type="submit" class="btn btn-danger w-100">Delete</button>
-                        </form>
+                        <a asp-controller="Group" asp-action="Delete" asp-route-id="@Model.Id" class="btn btn-danger">Delete</a>
                     }
                 </div>
             </div>

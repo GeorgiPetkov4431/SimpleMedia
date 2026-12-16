@@ -203,5 +203,78 @@ namespace SimpleMedia.Controllers
 
             return RedirectToAction(nameof(All));
         }
+
+        [HttpGet]
+        public async Task<IActionResult> Delete([FromRoute] Guid? id)
+        {
+            if (id == null)
+            {
+                return BadRequest();
+            }
+
+            try
+            {
+                string userId = ValidateAuthorizedUserId(GetUserId());
+                GroupDeleteResponseModel? groupDeleteData = await this._groupService
+                    .GetGroupForDeletionAsync(id.Value, userId);
+
+                if (groupDeleteData == null)
+                {
+                    return NotFound();
+                }
+
+                GroupDeleteViewModel groupDeleteModel = new GroupDeleteViewModel()
+                {
+                    Id = groupDeleteData.Id,
+                    Name = groupDeleteData.Name,
+                    CreatedOn = groupDeleteData.CreatedOn.ToString(DateTimeFormat)
+                };
+
+                return View(groupDeleteModel);
+            }
+            catch (UnauthorizedAccessException e)
+            {
+                TempData["Error"] = e.Message;
+
+                return RedirectToAction(nameof(All));
+            }
+            catch (Exception e)
+            {
+                this._logger.LogCritical(e, "An error occurred while retrieving the post for deletion with ID {GroupId}.", id.Value);
+
+                this.TempData["Error"] = e.Message;
+                return RedirectToAction(nameof(All));
+            }
+        }
+
+        [HttpPost]
+        public async Task<IActionResult> Delete([FromRoute] Guid? id, GroupDeleteViewModel model)
+        {
+            if (id == null)
+            {
+                return BadRequest();
+            }
+            
+            if (id.Value != model.Id)
+            {
+                return BadRequest("There was an error with your request, try again!");
+            }
+
+            try
+            {
+                await this._groupService
+                    .DeleteGroupAsync(id.Value);
+
+                TempData["Success"] = "Group deleted successfully!";
+                return RedirectToAction(nameof(All));
+            }
+            catch (InvalidOperationException e)
+            {
+                this._logger.LogCritical(e, "An error occurred while deleting the group with ID {GroupId}.", id.Value);
+                TempData["Error"] = e.Message;
+
+                return RedirectToAction(nameof(All));
+            }
+        }
     }
 }
