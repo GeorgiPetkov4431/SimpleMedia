@@ -1,4 +1,5 @@
-﻿using SimpleMedia.Web.ViewModels.Tag;
+﻿using SimpleMedia.Web.ViewModels.Group;
+using SimpleMedia.Web.ViewModels.Tag;
 using System.ComponentModel.DataAnnotations;
 using static SimpleMedia.Common.EntityValidation.Post;
 
@@ -18,5 +19,10 @@ namespace SimpleMedia.Web.ViewModels.Post
 
         public IEnumerable<TagDropDownViewModel> Tags
             = new List<TagDropDownViewModel>();
+
+        public Guid? GroupId { get; set; }
+
+        public IEnumerable<GroupDropDownViewModel> JoinedGroups
+            = new List<GroupDropDownViewModel>();
     }
 }

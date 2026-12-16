@@ -4,6 +4,8 @@ using SimpleMedia.Services.Contracts;
 using SimpleMedia.Services.DTOs.Group.Request;
 using SimpleMedia.Services.DTOs.Group.Response;
 using SimpleMedia.Web.ViewModels.Group;
+using SimpleMedia.Web.ViewModels.Post;
+using static SimpleMedia.Common.ApplicationConstants;
 
 namespace SimpleMedia.Controllers
 {
@@ -74,10 +76,54 @@ namespace SimpleMedia.Controllers
             }
             catch (Exception e)
             {
-                this._logger.LogCritical(e, "An error occurred while creating a new post.");
+                this._logger.LogCritical(e, "An error occurred while creating a new group.");
 
                 return RedirectToAction(nameof(All));
             }
+        }
+
+        [AllowAnonymous]
+        [HttpGet]
+        public async Task<IActionResult> Details(Guid? id)
+        {
+            if (id == null)
+            {
+                return BadRequest();
+            }
+
+            string? userId = GetUserId();
+
+            GroupExtendedDataResponseModel? groupDetailsResponse = await this._groupService
+                .GetGroupDetailsAsync(id.Value, userId);
+
+            if (groupDetailsResponse == null)
+            {
+                return NotFound();
+            }
+
+            GroupDetailsViewModel groupDetailsViewModel = new GroupDetailsViewModel()
+            {
+                Id = groupDetailsResponse.Id,
+                Name = groupDetailsResponse.Name,
+                Description = groupDetailsResponse.Description,
+                CreatedOn = groupDetailsResponse.CreatedOn.ToString(DateTimeFormat),
+                MemberCount = groupDetailsResponse.MemberCount,
+                IsMember = groupDetailsResponse.IsMember,
+                OwnerUserName = groupDetailsResponse.OwnerUserName,
+                Posts = groupDetailsResponse.Posts
+                    .Select(p => new PostAllViewModel()
+                    {
+                        Id = p.Id,
+                        Title = p.Title,
+                        CreatedOn = p.CreatedOn.ToString(DateTimeFormat),
+                        UserName = p.UserName,
+                        LikesCount = p.LikesCount,
+                        TagName = p.TagName
+                    })
+                    .ToArray()
+            };
+
+            return View(groupDetailsViewModel);
         }
     }
 }

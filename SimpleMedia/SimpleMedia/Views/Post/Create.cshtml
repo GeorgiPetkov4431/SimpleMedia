@@ -22,6 +22,19 @@
     </div>
 
     <div class="mb-3">
+        <label asp-for="@Model.GroupId" class="form-label">Group</label>
+        <select asp-for="@Model.GroupId" class="form-control" aria-required="true">
+            <option value="">(None)</option>
+
+            @foreach (var group in Model.JoinedGroups)
+            {
+                <option value="@group.Id">@group.Name</option>
+            }
+        </select>
+        <span asp-validation-for="@Model.GroupId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
         <label asp-for="@Model.TagId" class="form-label">Tag</label>
         <select asp-for="@Model.TagId" class="form-control" aria-required="true">
             @foreach (var tag in Model.Tags)

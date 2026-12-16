@@ -4,6 +4,7 @@ using SimpleMedia.Data.Repository.Contracts;
 using SimpleMedia.Services.Contracts;
 using SimpleMedia.Services.DTOs.Group.Request;
 using SimpleMedia.Services.DTOs.Group.Response;
+using SimpleMedia.Services.DTOs.Post.Response;
 
 namespace SimpleMedia.Services
 {
@@ -60,6 +61,66 @@ namespace SimpleMedia.Services
 
             await this._groupRepository.SaveChangesAsync();
             await this._userGroupRepository.SaveChangesAsync();
+        }
+
+        public async Task<GroupExtendedDataResponseModel?> GetGroupDetailsAsync(Guid id, string? userId)
+        {
+            GroupExtendedDataResponseModel? groupDetails = null;
+            Group? group = this._groupRepository
+                .AllAsNoTracking()
+                .Include(g => g.Members)
+                .Include(g => g.Posts)
+                .ThenInclude(p => p.PostLikes)
+                .Include(g => g.GroupOwner)
+                .Where(g => g.Id == id)
+                .FirstOrDefault();
+
+            if (group != null)
+            {
+                groupDetails = new GroupExtendedDataResponseModel()
+                {
+                    Id = group.Id,
+                    Name = group.Name,
+                    Description = group.Description,
+                    CreatedOn = group.CreatedOn,
+                    MemberCount = group.Members.Count(),
+                    IsMember = group.Members.Any(m => m.UserId == userId),
+                    OwnerUserName = group.GroupOwner.UserName!,
+                    Posts = group.Posts.Select(p => new GetAllPostsResponseModel()
+                    {
+                        Id = p.Id,
+                        Title = p.Title,
+                        LikesCount = p.PostLikes.Count(),
+                        UserName = p.User.UserName!,
+                        CreatedOn = p.CreatedOn,
+                        TagName = p.Tag.Name
+                    })
+                };
+            }
+
+            return groupDetails;
+        }
+
+        public async Task<IEnumerable<GroupDropDownResponseModel>> GetJoinedGroupsAsync(string userId)
+        {
+            IEnumerable<GroupDropDownResponseModel> joinedGroups = await this._userGroupRepository
+                .AllAsNoTracking()
+                .Where(ug => ug.UserId == userId)
+                .Select(ug => new GroupDropDownResponseModel()
+                {
+                    Id = ug.GroupId,
+                    Name = ug.Group.Name
+                })
+                .ToArrayAsync();
+
+            return joinedGroups;
+        }
+
+        public async Task<bool> CheckGroupExists(Guid groupId)
+        {
+            return await this._groupRepository
+                .AllAsNoTracking()
+                .AnyAsync(g => g.Id == groupId);
         }
     }
 }

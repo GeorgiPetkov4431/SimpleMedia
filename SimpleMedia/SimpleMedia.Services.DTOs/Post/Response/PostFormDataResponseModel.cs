@@ -1,4 +1,5 @@
-﻿using SimpleMedia.Services.DTOs.Tag.Response;
+﻿using SimpleMedia.Services.DTOs.Group.Response;
+using SimpleMedia.Services.DTOs.Tag.Response;
 
 namespace SimpleMedia.Services.DTOs.Post.Response
 {
@@ -12,5 +13,8 @@ namespace SimpleMedia.Services.DTOs.Post.Response
 
         public IEnumerable<TagDropDownResponseModel> Tags { get; set; }
             = new List<TagDropDownResponseModel>();
+
+        public IEnumerable<GroupDropDownResponseModel> JoinedGroups { get; set; }
+            = new List<GroupDropDownResponseModel>();
     }
 }

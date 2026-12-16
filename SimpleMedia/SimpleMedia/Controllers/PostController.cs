@@ -1,10 +1,12 @@
 ﻿using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using SimpleMedia.Services.Contracts;
+using SimpleMedia.Services.DTOs.Group.Response;
 using SimpleMedia.Services.DTOs.Post.Request;
 using SimpleMedia.Services.DTOs.Post.Response;
 using SimpleMedia.Services.DTOs.Tag.Response;
 using SimpleMedia.Web.ViewModels.Comment;
+using SimpleMedia.Web.ViewModels.Group;
 using SimpleMedia.Web.ViewModels.Post;
 using SimpleMedia.Web.ViewModels.Tag;
 using static SimpleMedia.Common.ApplicationConstants;
@@ -18,16 +20,19 @@ namespace SimpleMedia.Controllers
         private readonly IPostService _postService;
         private readonly ILikeService _likeService;
         private readonly ITagService _tagService;
+        private readonly IGroupService _groupService;
 
         public PostController(ILogger<PostController> logger,
             IPostService postService,
             ILikeService likeService,
-            ITagService tagService)
+            ITagService tagService,
+            IGroupService groupService)
         {
             this._logger = logger;
             this._postService = postService;
             this._likeService = likeService;
             this._tagService = tagService;
+            this._groupService = groupService;
         }
 
         [AllowAnonymous]
@@ -62,7 +67,8 @@ namespace SimpleMedia.Controllers
 
             PostFormModel postFormModel = new PostFormModel()
             {
-                Tags = await GetTagsAsync()
+                Tags = await GetTagsAsync(),
+                JoinedGroups = await GetJoinedGroupsAsync()
             };
 
             return View(postFormModel);
@@ -90,6 +96,20 @@ namespace SimpleMedia.Controllers
                 return View(model);
             }
 
+            if (model.GroupId != null)
+            {
+                bool isGroupValid = await this._groupService
+                .CheckGroupExists(model.GroupId.Value);
+
+                if (!isGroupValid)
+                {
+                    ModelState.AddModelError(nameof(PostFormModel.GroupId.Value), "The selected Group does not exist.");
+
+                    model.JoinedGroups = await GetJoinedGroupsAsync();
+                    return View(model);
+                }
+            }
+
             try
             {
                 string userId = ValidateAuthorizedUserId(GetUserId());
@@ -98,7 +118,8 @@ namespace SimpleMedia.Controllers
                 {
                     Title = model.Title,
                     Content = model.Content,
-                    TagId = model.TagId
+                    TagId = model.TagId,
+                    GroupId = model.GroupId
                 };
 
                 await this._postService.CreatePostAsync(requestData, userId);
@@ -363,6 +384,24 @@ namespace SimpleMedia.Controllers
                 .ToArray();
 
             return tags;
+        }
+
+        private async Task<IEnumerable<GroupDropDownViewModel>> GetJoinedGroupsAsync()
+        {
+            string userId = ValidateAuthorizedUserId(GetUserId());
+
+            IEnumerable<GroupDropDownResponseModel> joinedGroupsResponse = await this._groupService
+                .GetJoinedGroupsAsync(userId);
+
+            IEnumerable<GroupDropDownViewModel> joinedGroups = joinedGroupsResponse
+                .Select(g => new GroupDropDownViewModel()
+                {
+                    Id = g.Id,
+                    Name = g.Name
+                })
+                .ToArray();
+
+            return joinedGroups;
         }
     }
 }

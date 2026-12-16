@@ -1,0 +1,8 @@
+﻿@model GroupDetailsViewModel
+
+@{
+	ViewData["Title"] = $"{Model.Name} - Group Details";
+	bool isOwner = User?.Identity?.IsAuthenticated == true
+		&& string.Equals(User.Identity!.Name, Model.OwnerUserName);
+}
+

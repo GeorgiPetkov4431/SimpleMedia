@@ -86,7 +86,8 @@ namespace SimpleMedia.Services
                 Content = requestData.Content,
                 CreatedOn = DateTime.UtcNow,
                 TagId = requestData.TagId,
-                UserId = userId
+                UserId = userId,
+                GroupId = requestData.GroupId
             };
 
             await this._postRepository.AddAsync(postToCreate);

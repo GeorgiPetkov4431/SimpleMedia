@@ -8,5 +8,11 @@ namespace SimpleMedia.Services.Contracts
         Task<IEnumerable<GetAllGroupsResponseModel>> GetAllGroupsAsync();
 
         Task CreateGroupAsync(GroupFormRequestData requestData);
+
+        Task<GroupExtendedDataResponseModel?> GetGroupDetailsAsync(Guid id, string? userId);
+
+        Task<IEnumerable<GroupDropDownResponseModel>> GetJoinedGroupsAsync(string userId);
+
+        Task<bool> CheckGroupExists(Guid groupId);
     }
 }
