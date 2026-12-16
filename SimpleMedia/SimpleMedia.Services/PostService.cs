@@ -177,6 +177,7 @@ namespace SimpleMedia.Services
             post.Content = requestData.Content;
             post.TagId = requestData.TagId;
 
+            this._postRepository.Update(post);
             await this._postRepository.SaveChangesAsync();
         }
 
