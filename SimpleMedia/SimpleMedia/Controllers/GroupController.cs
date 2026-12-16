@@ -69,7 +69,7 @@ namespace SimpleMedia.Controllers
                 await this._groupService
                     .CreateGroupAsync(groupFormRequestData);
 
-                TempData["Success"] = "Post created successfully!";
+                TempData["Success"] = "Group created successfully!";
                 return RedirectToAction(nameof(All));
             }
             catch (Exception e)
