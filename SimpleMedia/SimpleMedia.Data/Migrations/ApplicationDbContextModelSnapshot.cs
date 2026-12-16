@@ -502,7 +502,7 @@ namespace SimpleMedia.Data.Migrations
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "GroupOwner")
                         .WithMany()
                         .HasForeignKey("GroupOwnerId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("GroupOwner");
@@ -512,7 +512,8 @@ namespace SimpleMedia.Data.Migrations
                 {
                     b.HasOne("SimpleMedia.Data.Models.Group", "Group")
                         .WithMany("Posts")
-                        .HasForeignKey("GroupId");
+                        .HasForeignKey("GroupId")
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.HasOne("SimpleMedia.Data.Models.Tag", "Tag")
                         .WithMany("Posts")
@@ -523,7 +524,7 @@ namespace SimpleMedia.Data.Migrations
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityUser", "User")
                         .WithMany()
                         .HasForeignKey("UserId")
-                        .OnDelete(DeleteBehavior.Cascade)
+                        .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
 
                     b.Navigation("Group");

@@ -27,6 +27,18 @@ namespace SimpleMedia.Data
         {
             base.OnModelCreating(modelBuilder);
 
+            modelBuilder.Entity<Post>()
+                .HasOne(post => post.Group)
+                .WithMany(group => group.Posts)
+                .HasForeignKey(post => post.GroupId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            modelBuilder.Entity<Group>()
+                .HasOne(group => group.GroupOwner)
+                .WithMany()
+                .HasForeignKey(group => group.GroupOwnerId)
+                .OnDelete(DeleteBehavior.Restrict);
+
             modelBuilder.ApplyConfigurationsFromAssembly(typeof(SimpleMediaDbContext).Assembly);
         }
     }
