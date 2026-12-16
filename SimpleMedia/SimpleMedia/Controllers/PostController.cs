@@ -140,7 +140,7 @@ namespace SimpleMedia.Controllers
         {
             if (id == null || id <= 0)
             {
-                return NotFound();
+                return BadRequest();
             }
 
             string? userId = GetUserId();
@@ -180,7 +180,7 @@ namespace SimpleMedia.Controllers
         {
             if (id == null || id <= 0)
             {
-                return NotFound();
+                return BadRequest();
             }
 
             try
@@ -230,7 +230,7 @@ namespace SimpleMedia.Controllers
         {
             if (id == null || id <= 0)
             {
-                return NotFound();
+                return BadRequest();
             }
 
             if (!ModelState.IsValid)
@@ -278,7 +278,7 @@ namespace SimpleMedia.Controllers
         {
             if (id == null || id <= 0)
             {
-                return NotFound();
+                return BadRequest();
             }
 
             try
@@ -322,7 +322,7 @@ namespace SimpleMedia.Controllers
         {
             if (id == null || id <= 0)
             {
-                return NotFound();
+                return BadRequest();
             }
 
             if (id.Value != model.Id)
@@ -351,7 +351,7 @@ namespace SimpleMedia.Controllers
         {
             if (id == null || id <= 0)
             {
-                return NotFound();
+                return BadRequest();
             }
 
             try

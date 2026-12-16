@@ -21,7 +21,7 @@ namespace SimpleMedia.Controllers
         {
             if (postId == null || postId <= 0)
             {
-                return NotFound();
+                return BadRequest();
             }
 
             try
