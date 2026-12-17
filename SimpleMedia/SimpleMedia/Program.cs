@@ -85,7 +85,7 @@ namespace SimpleMedia
                 pattern: "{controller=Home}/{action=Index}/{id?}");
             app.MapRazorPages();
 
-            UseDefaultRoles(app);
+            UseDefaultRoles(app, app.Configuration);
 
             app.Run();
         }
@@ -112,12 +112,22 @@ namespace SimpleMedia
                 configuration.GetValue<bool>("Identity:User:RequireUniqueEmail");
         }
 
-        private static void UseDefaultRoles(WebApplication app)
+        private static void UseDefaultRoles(WebApplication app, IConfiguration configuration)
         {
             using IServiceScope serviceScope = app.Services.CreateScope();
             IServiceProvider serviceProvider = serviceScope.ServiceProvider;
 
+            string adminUsername = configuration.GetValue<string>("UserSeed:AdminAccount:UserName")
+                ?? throw new ArgumentException();
+
+            string adminEmail = configuration.GetValue<string>("UserSeed:AdminAccount:Email")
+                ?? throw new ArgumentException();
+
+            string adminPassword = configuration.GetValue<string>("UserSeed:AdminAccount:Password")
+                ?? throw new ArgumentException();
+
             IdentitySeeder.SeedRoles(serviceProvider);
+            IdentitySeeder.SeedAdminUser(serviceProvider, adminUsername, adminEmail, adminPassword);
         }
     }
 }

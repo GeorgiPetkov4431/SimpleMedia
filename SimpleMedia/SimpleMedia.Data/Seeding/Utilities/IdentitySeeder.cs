@@ -36,5 +36,49 @@ namespace SimpleMedia.Data.Seeding.Utilities
                 }
             }
         }
+
+        public static void SeedAdminUser(IServiceProvider serviceProvider,
+            string adminUsername,
+            string adminEmail,
+            string adminPassword)
+        {
+            UserManager<IdentityUser> userManager = serviceProvider
+                .GetRequiredService<UserManager<IdentityUser>>();
+
+            IdentityUser? adminUser = userManager
+                .FindByNameAsync(adminEmail)
+                .GetAwaiter()
+                .GetResult();
+
+            if (adminUser != null)
+            {
+                return;
+            }
+
+            adminUser = new IdentityUser()
+            {
+                UserName = adminUsername,
+                Email = adminEmail
+            };
+
+            IdentityResult result = userManager
+                .CreateAsync(adminUser, adminPassword)
+                .GetAwaiter()
+                .GetResult();
+
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException($"Admin user {adminEmail} cannot be seeded!");
+            }
+
+            result = userManager
+                .AddToRoleAsync(adminUser, AdminRoleName)
+                .GetAwaiter()
+                .GetResult();
+            if (!result.Succeeded)
+            {
+                throw new InvalidOperationException($"Admin user {adminEmail} cannot be added to role {AdminRoleName}!");
+            }
+        }
     }
 }
