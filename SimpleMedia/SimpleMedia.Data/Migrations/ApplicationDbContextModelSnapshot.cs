@@ -253,7 +253,7 @@ namespace SimpleMedia.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Comments");
+                    b.ToTable("Comments", (string)null);
                 });
 
             modelBuilder.Entity("SimpleMedia.Data.Models.Group", b =>
@@ -283,7 +283,7 @@ namespace SimpleMedia.Data.Migrations
 
                     b.HasIndex("GroupOwnerId");
 
-                    b.ToTable("Groups");
+                    b.ToTable("Groups", (string)null);
                 });
 
             modelBuilder.Entity("SimpleMedia.Data.Models.Post", b =>
@@ -325,7 +325,7 @@ namespace SimpleMedia.Data.Migrations
 
                     b.HasIndex("UserId");
 
-                    b.ToTable("Posts");
+                    b.ToTable("Posts", (string)null);
                 });
 
             modelBuilder.Entity("SimpleMedia.Data.Models.PostLike", b =>
@@ -343,7 +343,7 @@ namespace SimpleMedia.Data.Migrations
 
                     b.HasIndex("PostId");
 
-                    b.ToTable("PostLikes");
+                    b.ToTable("PostLikes", (string)null);
                 });
 
             modelBuilder.Entity("SimpleMedia.Data.Models.Tag", b =>
@@ -364,7 +364,7 @@ namespace SimpleMedia.Data.Migrations
                     b.HasIndex("Name")
                         .IsUnique();
 
-                    b.ToTable("Tags");
+                    b.ToTable("Tags", (string)null);
 
                     b.HasData(
                         new
@@ -424,7 +424,7 @@ namespace SimpleMedia.Data.Migrations
 
                     b.HasIndex("GroupId");
 
-                    b.ToTable("UserGroups");
+                    b.ToTable("UserGroups", (string)null);
                 });
 
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>

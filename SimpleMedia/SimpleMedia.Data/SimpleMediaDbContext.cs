@@ -1,10 +1,11 @@
-﻿using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
+﻿using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 using SimpleMedia.Data.Models;
 
 namespace SimpleMedia.Data
 {
-    public class SimpleMediaDbContext : IdentityDbContext
+    public class SimpleMediaDbContext : IdentityDbContext<IdentityUser, IdentityRole, string>
     {
         public SimpleMediaDbContext(DbContextOptions<SimpleMediaDbContext> options)
             : base(options)

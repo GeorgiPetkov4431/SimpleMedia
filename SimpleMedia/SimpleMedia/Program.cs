@@ -3,6 +3,7 @@ using Microsoft.EntityFrameworkCore;
 using SimpleMedia.Data;
 using SimpleMedia.Data.Repository;
 using SimpleMedia.Data.Repository.Contracts;
+using SimpleMedia.Data.Seeding.Utilities;
 using SimpleMedia.Services;
 using SimpleMedia.Services.Contracts;
 
@@ -23,10 +24,15 @@ namespace SimpleMedia
                 options.UseSqlServer(connectionString));
             builder.Services.AddDatabaseDeveloperPageExceptionFilter();
 
-            builder.Services.AddDefaultIdentity<IdentityUser>(options =>
+            builder.Services.AddIdentity<IdentityUser, IdentityRole>(options =>
             {
                 ConfigureIdentityOptions(options, builder.Configuration);
             })
+                .AddRoles<IdentityRole>()
+                .AddUserManager<UserManager<IdentityUser>>()
+                .AddSignInManager<SignInManager<IdentityUser>>()
+                .AddDefaultTokenProviders()
+                .AddDefaultUI()
                 .AddEntityFrameworkStores<SimpleMediaDbContext>();
 
             // Use DI for Repositories Here:
@@ -45,6 +51,7 @@ namespace SimpleMedia
             builder.Services.AddScoped<IGroupService, GroupService>();
 
             builder.Services.AddControllersWithViews();
+            builder.Services.AddRazorPages();
 
             WebApplication app = builder.Build();
 
@@ -71,9 +78,14 @@ namespace SimpleMedia
             app.UseAuthorization();
 
             app.MapControllerRoute(
+                name: "areas",
+                pattern: "{area:exists}/{controller=Home}/{action=Index}/{id?}");
+            app.MapControllerRoute(
                 name: "default",
                 pattern: "{controller=Home}/{action=Index}/{id?}");
             app.MapRazorPages();
+
+            UseDefaultRoles(app);
 
             app.Run();
         }
@@ -98,6 +110,14 @@ namespace SimpleMedia
 
             options.User.RequireUniqueEmail =
                 configuration.GetValue<bool>("Identity:User:RequireUniqueEmail");
+        }
+
+        private static void UseDefaultRoles(WebApplication app)
+        {
+            using IServiceScope serviceScope = app.Services.CreateScope();
+            IServiceProvider serviceProvider = serviceScope.ServiceProvider;
+
+            IdentitySeeder.SeedRoles(serviceProvider);
         }
     }
 }
