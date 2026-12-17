@@ -46,7 +46,7 @@ namespace SimpleMedia.Data.Seeding.Utilities
                 .GetRequiredService<UserManager<IdentityUser>>();
 
             IdentityUser? adminUser = userManager
-                .FindByNameAsync(adminEmail)
+                .FindByNameAsync(adminUsername)
                 .GetAwaiter()
                 .GetResult();
 
