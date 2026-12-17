@@ -5,6 +5,7 @@ using System.Security.Claims;
 namespace SimpleMedia.Controllers
 {
     [Authorize]
+    [AutoValidateAntiforgeryToken]
     public abstract class BaseController : Controller
     {
         protected string ValidateAuthorizedUserId(string? userId)
