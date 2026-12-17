@@ -1,0 +1,22 @@
+@{
+    ViewData["Title"] = "500 - Server Error";
+    var requestId = ViewData["RequestId"] as string;
+}
+
+<section class="error-page" aria-labelledby="error-title">
+    <div class="error-page__content">
+        <p class="error-page__code">500</p>
+        <span class="error-page__eyebrow">A temporary setback</span>
+        <h1 id="error-title">Something went wrong on our end.</h1>
+        <p class="error-page__message">We could not complete your request right now. Please try again in a moment.</p>
+        <div class="error-page__actions">
+            <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Back to home</a>
+            <a class="btn btn-outline-dark" href="javascript:location.reload()">Try again</a>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(requestId))
+        {
+            <p class="error-page__request-id">Reference: <code>@requestId</code></p>
+        }
+    </div>
+    <div class="error-page__shape" aria-hidden="true">!</div>
+</section>

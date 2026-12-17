@@ -51,8 +51,22 @@ namespace SimpleMedia.Controllers
 
         [ResponseCache(Duration = 0, Location = ResponseCacheLocation.None, NoStore = true)]
         [AllowAnonymous]
-        public IActionResult Error()
+        public IActionResult Error(int? statusCode)
         {
+            int responseStatusCode = statusCode ?? StatusCodes.Status500InternalServerError;
+            HttpContext.Response.StatusCode = responseStatusCode;
+            ViewData["RequestId"] = Activity.Current?.Id ?? HttpContext.TraceIdentifier;
+
+            switch (responseStatusCode)
+            {
+                case StatusCodes.Status400BadRequest:
+                    return View("BadRequest");
+                case StatusCodes.Status404NotFound:
+                    return View("NotFound");
+                case StatusCodes.Status500InternalServerError:
+                    return View("ServerError");
+            }
+
             return View(new ErrorViewModel { RequestId = Activity.Current?.Id ?? HttpContext.TraceIdentifier });
         }
     }

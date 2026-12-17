@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "404 - Page Not Found";
+}
+
+<section class="error-page" aria-labelledby="error-title">
+    <div class="error-page__content">
+        <p class="error-page__code">404</p>
+        <span class="error-page__eyebrow">Lost in the feed</span>
+        <h1 id="error-title">We could not find that page.</h1>
+        <p class="error-page__message">The page may have moved, been deleted, or the link may be incorrect. Let’s get you back to something useful.</p>
+        <div class="error-page__actions">
+            <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Back to home</a>
+            <a class="btn btn-outline-dark" asp-controller="Post" asp-action="All">Explore posts</a>
+        </div>
+    </div>
+    <div class="error-page__shape" aria-hidden="true">404</div>
+</section>

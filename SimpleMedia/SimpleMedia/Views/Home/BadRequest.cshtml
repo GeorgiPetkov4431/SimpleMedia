@@ -1,0 +1,17 @@
+@{
+    ViewData["Title"] = "400 - Bad Request";
+}
+
+<section class="error-page" aria-labelledby="error-title">
+    <div class="error-page__content">
+        <p class="error-page__code">400</p>
+        <span class="error-page__eyebrow">Something went wrong</span>
+        <h1 id="error-title">That request could not be understood.</h1>
+        <p class="error-page__message">The information sent to SimpleMedia was invalid or incomplete. Please check the address and try again.</p>
+        <div class="error-page__actions">
+            <a class="btn btn-primary" asp-controller="Home" asp-action="Index">Back to home</a>
+            <a class="btn btn-outline-dark" href="javascript:history.back()">Go back</a>
+        </div>
+    </div>
+    <div class="error-page__shape" aria-hidden="true">?</div>
+</section>

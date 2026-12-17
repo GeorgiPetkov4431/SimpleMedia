@@ -20,3 +20,113 @@ html {
 body {
   margin-bottom: 60px;
 }
+
+.error-page {
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: min(60vh, 560px);
+  margin: 2rem 0 4rem;
+  padding: clamp(2rem, 6vw, 5rem);
+  overflow: hidden;
+  border: 1px solid rgba(33, 37, 41, .12);
+  border-radius: 1.5rem;
+  background: linear-gradient(135deg, #fffdf2 0%, #fff8cc 100%);
+  box-shadow: 0 1rem 3rem rgba(33, 37, 41, .08);
+}
+
+.error-page__content {
+  position: relative;
+  z-index: 1;
+  max-width: 39rem;
+}
+
+.error-page__code {
+  margin: 0;
+  color: #b28a00;
+  font-size: clamp(4rem, 12vw, 7rem);
+  font-weight: 800;
+  letter-spacing: -.08em;
+  line-height: .9;
+}
+
+.error-page__eyebrow {
+  display: inline-block;
+  margin-top: 1.5rem;
+  color: #6b5600;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+}
+
+.error-page h1 {
+  margin: .5rem 0 1rem;
+  color: #212529;
+  font-size: clamp(1.75rem, 4vw, 2.75rem);
+  font-weight: 700;
+}
+
+.error-page__message {
+  max-width: 34rem;
+  margin-bottom: 1.75rem;
+  color: #5f6368;
+  font-size: 1.05rem;
+  line-height: 1.7;
+}
+
+.error-page__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .75rem;
+}
+
+.error-page__actions .btn-primary {
+  color: #212529;
+  background-color: #ffcc00;
+  border-color: #ffcc00;
+}
+
+.error-page__actions .btn-primary:hover,
+.error-page__actions .btn-primary:focus {
+  color: #212529;
+  background-color: #e6b800;
+  border-color: #e6b800;
+}
+
+.error-page__shape {
+  position: absolute;
+  right: clamp(-2rem, 4vw, 4rem);
+  bottom: -3rem;
+  color: rgba(255, 204, 0, .38);
+  font-size: clamp(12rem, 30vw, 23rem);
+  font-weight: 800;
+  line-height: .8;
+  transform: rotate(-8deg);
+  user-select: none;
+}
+
+.error-page__request-id {
+  margin: 1.5rem 0 0;
+  color: #6c757d;
+  font-size: .85rem;
+}
+
+.error-page__request-id code {
+  color: #495057;
+}
+
+@media (max-width: 575.98px) {
+  .error-page {
+    align-items: flex-start;
+    min-height: 70vh;
+    margin-top: 1rem;
+    padding: 2rem 1.5rem;
+  }
+
+  .error-page__shape {
+    right: -2rem;
+    bottom: 1rem;
+    font-size: 10rem;
+  }
+}

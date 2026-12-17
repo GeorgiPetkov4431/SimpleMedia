@@ -65,6 +65,8 @@ namespace SimpleMedia
 
             app.UseRouting();
 
+            app.UseStatusCodePagesWithReExecute("/Home/Error", "?statusCode={0}");
+
             app.UseAuthentication();
             app.UseAuthorization();
 
