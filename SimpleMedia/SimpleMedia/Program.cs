@@ -6,6 +6,7 @@ using SimpleMedia.Data.Repository.Contracts;
 using SimpleMedia.Data.Seeding.Utilities;
 using SimpleMedia.Services;
 using SimpleMedia.Services.Contracts;
+using SimpleMedia.Web.Infrastructure.Extensions;
 
 namespace SimpleMedia
 {
@@ -76,6 +77,8 @@ namespace SimpleMedia
 
             app.UseAuthentication();
             app.UseAuthorization();
+
+            app.UseAdminHomePageRedirection("/Admin/Home");
 
             app.MapControllerRoute(
                 name: "areas",
