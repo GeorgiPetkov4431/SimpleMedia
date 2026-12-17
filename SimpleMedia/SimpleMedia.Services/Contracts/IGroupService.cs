@@ -25,6 +25,8 @@ namespace SimpleMedia.Services.Contracts
 
         Task<IEnumerable<GroupDropDownResponseModel>> GetJoinedGroupsAsync(string userId);
 
-        Task<bool> CheckGroupExists(Guid groupId);
+        Task<bool> CheckGroupExistsAsync(Guid groupId);
+
+        Task<bool> IsUserOwnerOfGroupAsync(Guid groupId, string userId);
     }
 }

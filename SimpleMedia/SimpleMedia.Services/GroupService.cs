@@ -270,11 +270,20 @@ namespace SimpleMedia.Services
             return joinedGroups;
         }
 
-        public async Task<bool> CheckGroupExists(Guid groupId)
+        public async Task<bool> CheckGroupExistsAsync(Guid groupId)
         {
             return await this._groupRepository
                 .AllAsNoTracking()
                 .AnyAsync(g => g.Id == groupId);
+        }
+
+        public async Task<bool> IsUserOwnerOfGroupAsync(Guid groupId, string userId)
+        {
+            bool isOwner = await this._groupRepository
+                .AllAsNoTracking()
+                .AnyAsync(g => g.Id == groupId && g.GroupOwnerId == userId);
+
+            return isOwner;
         }
     }
 }

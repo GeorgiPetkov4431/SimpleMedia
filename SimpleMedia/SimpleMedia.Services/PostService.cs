@@ -223,5 +223,14 @@ namespace SimpleMedia.Services
             this._postRepository.Remove(post);
             await this._postRepository.SaveChangesAsync();
         }
+
+        public async Task<bool> IsUserAuthorOfPostAsync(int postId, string userId)
+        {
+            bool isAuthor = await this._postRepository
+                .AllAsNoTracking()
+                .AnyAsync(p => p.Id == postId && p.UserId == userId);
+
+            return isAuthor;
+        }
     }
 }

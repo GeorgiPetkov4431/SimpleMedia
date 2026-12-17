@@ -100,7 +100,7 @@ namespace SimpleMedia.Controllers
             if (model.GroupId != null)
             {
                 bool isGroupValid = await this._groupService
-                .CheckGroupExists(model.GroupId.Value);
+                    .CheckGroupExistsAsync(model.GroupId.Value);
 
                 if (!isGroupValid)
                 {
@@ -254,6 +254,16 @@ namespace SimpleMedia.Controllers
                 return View(model);
             }
 
+            string userId = ValidateAuthorizedUserId(GetUserId());
+            bool isUserPostAuthor = await this._postService
+                .IsUserAuthorOfPostAsync(id.Value, userId);
+
+            if (!isUserPostAuthor)
+            {
+                TempData["Error"] = "You are not authorized to edit this post.";
+                return RedirectToAction(nameof(All));
+            }
+
             try
             {
                 PostFormRequestData requestData = new PostFormRequestData()
@@ -332,7 +342,17 @@ namespace SimpleMedia.Controllers
             {
                 return BadRequest("There was an error with your request, try again!");
             }
-            
+
+            string userId = ValidateAuthorizedUserId(GetUserId());
+            bool isUserPostAuthor = await this._postService
+                .IsUserAuthorOfPostAsync(id.Value, userId);
+
+            if (!isUserPostAuthor)
+            {
+                TempData["Error"] = "You are not authorized to delete this post.";
+                return RedirectToAction(nameof(All));
+            }
+
             try
             {
                 await this._postService

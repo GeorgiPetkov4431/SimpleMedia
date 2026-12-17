@@ -20,5 +20,7 @@ namespace SimpleMedia.Services.Contracts
         Task<PostDeleteResponseModel?> GetPostForDeletionAsync(int postId, string userId);
 
         Task DeletePostAsync(int postId);
+
+        Task<bool> IsUserAuthorOfPostAsync(int postId, string userId);
     }
 }

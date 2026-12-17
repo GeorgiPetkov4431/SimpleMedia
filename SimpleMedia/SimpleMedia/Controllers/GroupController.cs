@@ -183,6 +183,17 @@ namespace SimpleMedia.Controllers
                 return View(model);
             }
 
+            string userId = ValidateAuthorizedUserId(GetUserId());
+            bool isOwner = await this._groupService
+                .IsUserOwnerOfGroupAsync(id.Value, userId);
+
+            if (!isOwner)
+            {
+                TempData["Error"] = "You cannot edit a group that you do not own!";
+
+                return RedirectToAction(nameof(All));
+            }
+
             try
             {
                 GroupFormRequestData requestData = new GroupFormRequestData()
@@ -260,6 +271,17 @@ namespace SimpleMedia.Controllers
                 return BadRequest("There was an error with your request, try again!");
             }
 
+            string userId = ValidateAuthorizedUserId(GetUserId());
+            bool isOwner = await this._groupService
+                .IsUserOwnerOfGroupAsync(id.Value, userId);
+
+            if (!isOwner)
+            {
+                TempData["Error"] = "You cannot delete a group that you do not own!";
+
+                return RedirectToAction(nameof(All));
+            }
+
             try
             {
                 await this._groupService
@@ -316,7 +338,7 @@ namespace SimpleMedia.Controllers
                     .LeaveGroupAsync(id.Value, userId);
 
                 bool groupExists = await this._groupService
-                    .CheckGroupExists(id.Value);
+                    .CheckGroupExistsAsync(id.Value);
 
                 if (!groupExists)
                 {
