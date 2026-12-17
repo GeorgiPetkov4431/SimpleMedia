@@ -81,6 +81,7 @@ namespace SimpleMedia.Controllers
                 ModelState.AddModelError(string.Empty, "There was an error with your submission.");
 
                 model.Tags = await GetTagsAsync();
+                model.JoinedGroups = await GetJoinedGroupsAsync();
                 return View(model);
             }
 
@@ -92,6 +93,7 @@ namespace SimpleMedia.Controllers
                 ModelState.AddModelError(nameof(PostFormModel.TagId), "The selected tag does not exist.");
 
                 model.Tags = await GetTagsAsync();
+                model.JoinedGroups = await GetJoinedGroupsAsync();
                 return View(model);
             }
 
@@ -105,6 +107,7 @@ namespace SimpleMedia.Controllers
                     ModelState.AddModelError(nameof(PostFormModel.GroupId.Value), "The selected Group does not exist.");
 
                     model.JoinedGroups = await GetJoinedGroupsAsync();
+                    model.Tags = await GetTagsAsync();
                     return View(model);
                 }
             }
