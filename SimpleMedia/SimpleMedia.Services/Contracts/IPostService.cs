@@ -22,5 +22,7 @@ namespace SimpleMedia.Services.Contracts
         Task DeletePostAsync(int postId);
 
         Task<bool> IsUserAuthorOfPostAsync(int postId, string userId);
+
+        Task DeleteAllPostsByUserAsync(string userId);
     }
 }

@@ -28,5 +28,7 @@ namespace SimpleMedia.Services.Contracts
         Task<bool> CheckGroupExistsAsync(Guid groupId);
 
         Task<bool> IsUserOwnerOfGroupAsync(Guid groupId, string userId);
+
+        Task DeleteAllGroupsByUserAsync(string userId);
     }
 }

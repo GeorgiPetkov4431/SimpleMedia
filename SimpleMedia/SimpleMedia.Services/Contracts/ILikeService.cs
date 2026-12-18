@@ -7,5 +7,7 @@ namespace SimpleMedia.Services.Contracts
         Task<IEnumerable<GetAllLikesResponseModel>> GetAllLikedPostsAsync(string userId);
 
         Task LikePostAsync(int postId, string userId);
+
+        Task DeleteAllLikesByUserAsync(string userId);
     }
 }

@@ -69,5 +69,16 @@ namespace SimpleMedia.Services
 
             await this._likeRepository.SaveChangesAsync();
         }
+
+        public async Task DeleteAllLikesByUserAsync(string userId)
+        {
+            IEnumerable<PostLike> likesToDelete = await this._likeRepository
+                .AllAsNoTracking()
+                .Where(pl => pl.UserId == userId)
+                .ToArrayAsync();
+
+            this._likeRepository.RemoveRange(likesToDelete);
+            await this._likeRepository.SaveChangesAsync();
+        }
     }
 }

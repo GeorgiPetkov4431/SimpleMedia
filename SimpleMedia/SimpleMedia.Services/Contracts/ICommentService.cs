@@ -8,5 +8,7 @@ namespace SimpleMedia.Services.Contracts
         Task<CommentFormDataResponseModel> GetCommentFormModelAsync(int postId);
 
         Task AddCommentAsync(CommentFormRequestData commentForm, string userId);
+
+        Task DeleteAllCommentsByUserAsync(string userId);
     }
 }

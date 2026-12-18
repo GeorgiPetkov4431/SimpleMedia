@@ -232,5 +232,16 @@ namespace SimpleMedia.Services
 
             return isAuthor;
         }
+
+        public async Task DeleteAllPostsByUserAsync(string userId)
+        {
+            IEnumerable<Post> postsToDelete = await this._postRepository
+                .AllAsNoTracking()
+                .Where(p => p.UserId == userId)
+                .ToArrayAsync();
+
+            this._postRepository.RemoveRange(postsToDelete);
+            await this._postRepository.SaveChangesAsync();
+        }
     }
 }

@@ -52,5 +52,16 @@ namespace SimpleMedia.Services
             await this._commentRepository.AddAsync(comment);
             await this._commentRepository.SaveChangesAsync();
         }
+
+        public async Task DeleteAllCommentsByUserAsync(string userId)
+        {
+            IEnumerable<Comment> commentsToDelete = await this._commentRepository
+                .AllAsNoTracking()
+                .Where(c => c.UserId == userId)
+                .ToArrayAsync();
+
+            this._commentRepository.RemoveRange(commentsToDelete);
+            await this._commentRepository.SaveChangesAsync();
+        }
     }
 }

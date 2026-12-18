@@ -285,5 +285,16 @@ namespace SimpleMedia.Services
 
             return isOwner;
         }
+
+        public async Task DeleteAllGroupsByUserAsync(string userId)
+        {
+            IEnumerable<Group> groups = this._groupRepository
+                .AllAsNoTracking()
+                .Where(g => g.GroupOwnerId == userId)
+                .ToArray();
+
+            this._groupRepository.RemoveRange(groups);
+            await this._groupRepository.SaveChangesAsync();
+        }
     }
 }
