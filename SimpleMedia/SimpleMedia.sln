@@ -30,6 +30,10 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleMedia.Services.DTOs",
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleMedia.Web.Infrastructure", "SimpleMedia.Web.Infrastructure\SimpleMedia.Web.Infrastructure.csproj", "{2DF1BEAB-D0B9-415C-A0B9-BCB62774CB70}"
 EndProject
+Project("{2150E333-8FDC-42A3-9474-1A3956D46DE8}") = "Tests", "Tests", "{E56FF603-AC18-4BA9-B098-E2C7C2F8CCF4}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "SimpleMedia.Services.Tests", "SimpleMedia.Services.Tests\SimpleMedia.Services.Tests.csproj", "{0CDF305A-3703-42B1-8FB6-7C611AA53A3F}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -68,6 +72,10 @@ Global
 		{2DF1BEAB-D0B9-415C-A0B9-BCB62774CB70}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{2DF1BEAB-D0B9-415C-A0B9-BCB62774CB70}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{2DF1BEAB-D0B9-415C-A0B9-BCB62774CB70}.Release|Any CPU.Build.0 = Release|Any CPU
+		{0CDF305A-3703-42B1-8FB6-7C611AA53A3F}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{0CDF305A-3703-42B1-8FB6-7C611AA53A3F}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{0CDF305A-3703-42B1-8FB6-7C611AA53A3F}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{0CDF305A-3703-42B1-8FB6-7C611AA53A3F}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
@@ -80,6 +88,7 @@ Global
 		{A7A0212A-40CC-41E3-8732-619FCCB1D6D9} = {16BCF737-23F6-4A0C-B4C8-DCE0FAF0F278}
 		{CE8207AA-965A-4953-ACCE-E9DEEAD5254E} = {DA5EF20A-8DBC-4609-94BF-AE8AED6A80EE}
 		{2DF1BEAB-D0B9-415C-A0B9-BCB62774CB70} = {16BCF737-23F6-4A0C-B4C8-DCE0FAF0F278}
+		{0CDF305A-3703-42B1-8FB6-7C611AA53A3F} = {E56FF603-AC18-4BA9-B098-E2C7C2F8CCF4}
 	EndGlobalSection
 	GlobalSection(ExtensibilityGlobals) = postSolution
 		SolutionGuid = {F53FAB9A-B1DF-4976-B629-C055F213FF1E}
