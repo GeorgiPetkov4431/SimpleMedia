@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using SimpleMedia.Areas.Admin.ViewModels;
+using SimpleMedia.Services.Contracts;
 using static SimpleMedia.Common.ApplicationConstants;
 
 namespace SimpleMedia.Areas.Admin.Controllers
@@ -9,12 +10,23 @@ namespace SimpleMedia.Areas.Admin.Controllers
     public class UserManagementController : BaseAdminController
     {
         private readonly UserManager<IdentityUser> _userManager;
-        private readonly RoleManager<IdentityRole> _roleManager;
 
-        public UserManagementController(UserManager<IdentityUser> userManager, RoleManager<IdentityRole> roleManager)
+        private readonly ICommentService _commentService;
+        private readonly IGroupService _groupService;
+        private readonly ILikeService _likeService;
+        private readonly IPostService _postService;
+
+        public UserManagementController(UserManager<IdentityUser> userManager,
+            ICommentService commentService,
+            IGroupService groupService,
+            ILikeService likeService,
+            IPostService postService)
         {
             this._userManager = userManager;
-            this._roleManager = roleManager;
+            this._commentService = commentService;
+            this._groupService = groupService;
+            this._likeService = likeService;
+            this._postService = postService;
         }
 
         [HttpGet]
@@ -89,6 +101,11 @@ namespace SimpleMedia.Areas.Admin.Controllers
 
                 return RedirectToAction(nameof(Manage));
             }
+
+            await this._commentService.DeleteAllCommentsByUserAsync(userId);
+            await this._likeService.DeleteAllLikesByUserAsync(userId);
+            await this._postService.DeleteAllPostsByUserAsync(userId);
+            await this._groupService.DeleteAllGroupsByUserAsync(userId);
 
             IdentityResult result = await this._userManager
                 .DeleteAsync(user);
